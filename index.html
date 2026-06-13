@@ -1,0 +1,1427 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Monitor Inteligente de Piscinas · Resolución 234 de 2026</title>
+<style>
+:root{
+  --enc:#212121; --tit:#424242; --acen:#E65100; --celda:#EEEEEE; --fondo:#FAFAFA;
+  --verde:#27AE60; --amar:#F1C40F; --naranja:#E67E22; --rojo:#E74C3C; --azul:#2980B9; --gris:#BDC3C7;
+  --line:#E0E0E0; --txt:#212121; --muted:#757575; --acen-soft:#FFF3E0;
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:'Segoe UI',Arial,Helvetica,sans-serif;background:var(--fondo);color:var(--txt);font-size:14px;-webkit-font-smoothing:antialiased}
+/* ---------- HEADER ---------- */
+header{background:linear-gradient(120deg,#212121 0%,#2b2b2b 60%,#3a2a1c 100%);color:#fff;padding:16px 24px;display:flex;align-items:center;gap:16px;position:sticky;top:0;z-index:60;box-shadow:0 2px 10px rgba(0,0,0,.18)}
+header .logo{width:44px;height:44px;border-radius:11px;background:var(--acen);display:flex;align-items:center;justify-content:center;flex-shrink:0;box-shadow:0 2px 8px rgba(230,81,0,.4)}
+header h1{font-size:19px;margin:0;font-weight:700;letter-spacing:.3px}
+header .sub{font-size:11.5px;color:#cfcfcf;margin-top:3px;letter-spacing:.2px}
+header .spacer{flex:1}
+header .norm{font-size:11px;background:rgba(255,255,255,.1);padding:6px 12px;border-radius:20px;border:1px solid rgba(255,255,255,.15)}
+.wrap{max-width:1320px;margin:0 auto;padding:18px}
+.panel{background:#fff;border:1px solid var(--line);border-radius:12px;padding:18px;margin-bottom:16px;box-shadow:0 1px 3px rgba(0,0,0,.05)}
+.panel h2{margin:0 0 14px;font-size:13px;color:var(--tit);text-transform:uppercase;letter-spacing:.7px;font-weight:800;border-left:4px solid var(--acen);padding-left:11px}
+.panel h2 .small{font-weight:600;color:var(--muted);text-transform:none;letter-spacing:0;font-size:11px;margin-left:8px}
+.row{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end}
+.fld{flex:1;min-width:220px}
+.fld label{display:block;font-size:10.5px;color:var(--muted);margin-bottom:5px;font-weight:700;text-transform:uppercase;letter-spacing:.5px}
+input[type=text],input[type=date],input[type=number],select{width:100%;padding:9px 11px;border:1px solid var(--line);border-radius:8px;font-size:13px;background:#fff;font-family:inherit;color:var(--txt)}
+input:focus,select:focus{outline:none;border-color:var(--acen);box-shadow:0 0 0 3px rgba(230,81,0,.12)}
+button{background:var(--enc);color:#fff;border:none;padding:9px 16px;border-radius:8px;font-size:13px;font-weight:700;cursor:pointer;font-family:inherit;transition:.15s}
+button:hover{background:#000}
+button.acc{background:var(--acen)} button.acc:hover{background:#BF360C}
+button.gh{background:#fff;color:var(--tit);border:1px solid var(--line)} button.gh:hover{background:var(--celda)}
+button.sm{padding:6px 11px;font-size:12px}
+.drop{border:2px dashed var(--line);border-radius:10px;padding:18px;text-align:center;color:var(--muted);cursor:pointer;transition:.15s;background:var(--fondo)}
+.drop:hover,.drop.over{border-color:var(--acen);background:var(--acen-soft);color:var(--acen)}
+.status{font-size:12px;margin-top:12px;padding:10px 13px;border-radius:8px;display:none}
+.status.ok{display:block;background:#E8F5E9;color:#1B5E20;border:1px solid #A5D6A7}
+.status.err{display:block;background:#FFEBEE;color:#B71C1C;border:1px solid #EF9A9A}
+.status.info{display:block;background:#E3F2FD;color:#0D47A1;border:1px solid #90CAF9}
+/* ---------- FILTER BAR ---------- */
+.filterbar{position:sticky;top:76px;z-index:40;background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin-bottom:16px;box-shadow:0 2px 6px rgba(0,0,0,.06)}
+.filterbar .ftitle{font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.6px;color:var(--acen);margin-bottom:10px;display:flex;align-items:center;gap:8px}
+.filterbar .ftitle::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--acen)}
+/* ---------- TABS ---------- */
+.tabs{display:flex;gap:4px;flex-wrap:wrap;margin-bottom:16px;border-bottom:2px solid var(--line)}
+.tab{padding:11px 17px;cursor:pointer;font-weight:700;font-size:13px;color:var(--muted);border-bottom:3px solid transparent;margin-bottom:-2px;transition:.15s}
+.tab:hover{color:var(--tit)}
+.tab.active{color:var(--acen);border-bottom-color:var(--acen)}
+.view{display:none} .view.active{display:block}
+/* ---------- KPIS ---------- */
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;margin-bottom:16px}
+.kpi{background:#fff;border:1px solid var(--line);border-radius:12px;padding:15px;text-align:center;position:relative;overflow:hidden}
+.kpi::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--gris)}
+.kpi.g::before{background:var(--verde)} .kpi.y::before{background:var(--naranja)} .kpi.r::before{background:var(--rojo)} .kpi.a::before{background:var(--acen)}
+.kpi .v{font-size:27px;font-weight:800;color:var(--tit);line-height:1}
+.kpi .l{font-size:10.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;margin-top:6px;font-weight:600}
+.kpi .v.g{color:var(--verde)} .kpi .v.y{color:var(--naranja)} .kpi .v.r{color:var(--rojo)} .kpi .v.a{color:var(--acen)}
+/* ---------- SEDE / CARDS ---------- */
+.sede-h{background:var(--tit);color:#fff;padding:11px 15px;border-radius:9px 9px 0 0;font-weight:700;font-size:14px;display:flex;justify-content:space-between;align-items:center;cursor:pointer;margin-top:16px;user-select:none}
+.sede-h:hover{background:#383838}
+.sede-h .badge{font-size:11px;font-weight:600;padding:3px 10px;border-radius:20px;background:rgba(255,255,255,.16)}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px;padding:13px;background:#fff;border:1px solid var(--line);border-top:none;border-radius:0 0 9px 9px}
+.card{border:1px solid var(--line);border-radius:10px;overflow:hidden;border-left:5px solid var(--gris);background:#fff}
+.card.v{border-left-color:var(--verde)} .card.y{border-left-color:var(--amar)} .card.o{border-left-color:var(--naranja)} .card.r{border-left-color:var(--rojo)} .card.nd{border-left-color:var(--gris)}
+.card .ch{padding:10px 13px;background:var(--fondo);display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--line)}
+.card .ch .nm{font-weight:800;font-size:13.5px}
+.card .ch .dot{width:13px;height:13px;border-radius:50%}
+.dot.v{background:var(--verde)} .dot.y{background:var(--amar)} .dot.o{background:var(--naranja)} .dot.r{background:var(--rojo)} .dot.nd{background:var(--gris)}
+.card .cb{padding:11px 13px;font-size:12px}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:0}
+.cols.single{grid-template-columns:1fr}
+.colh{font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.5px;color:var(--muted);padding:4px 0 6px;border-bottom:1px solid var(--line);margin-bottom:4px}
+.colh.proj{color:var(--acen)}
+.colwrap{padding:0 4px}
+.colwrap.proj{background:var(--acen-soft);border-radius:7px;margin-left:6px;padding:0 8px 4px}
+.mrow{display:flex;justify-content:space-between;padding:3px 0;border-bottom:1px dotted #eee;gap:6px}
+.mrow .k{color:var(--muted)} .mrow .val{font-weight:700;text-align:right}
+.mrow .val.bad{color:var(--rojo)} .mrow .val.warn{color:var(--naranja)} .mrow .val.good{color:var(--verde)}
+.proj-block{margin-top:9px;padding:9px;background:var(--acen-soft);border-radius:7px;border:1px solid #FFE0B2}
+.proj-block .t{font-size:10px;font-weight:800;color:var(--acen);text-transform:uppercase;letter-spacing:.5px;margin-bottom:5px}
+.dose{margin-top:9px}
+.dose .t{font-size:10px;font-weight:800;color:var(--acen);text-transform:uppercase;letter-spacing:.5px;margin:6px 0 4px}
+.dose .d{display:inline-block;background:var(--celda);border-radius:6px;padding:4px 8px;margin:2px 3px 0 0;font-weight:700;font-size:11px}
+.dose .d.act{background:#FFE0B2;color:var(--acen)}
+.warn-line{font-size:11px;color:var(--naranja);font-style:italic;margin-top:6px}
+/* ---------- TABLES ---------- */
+.tablewrap{overflow-x:auto;border:1px solid var(--line);border-radius:10px}
+table{width:100%;border-collapse:collapse;font-size:12px;background:#fff}
+th{background:var(--tit);color:#fff;padding:10px 11px;text-align:left;font-weight:700;white-space:nowrap}
+td{padding:8px 11px;border-bottom:1px solid var(--line)}
+tr:nth-child(even) td{background:var(--fondo)}
+tr.sederow td{background:var(--enc);color:#fff;font-weight:700;text-transform:uppercase;letter-spacing:.4px;font-size:11px}
+tr.totalrow td{background:var(--celda);font-weight:800}
+.tag{display:inline-block;padding:3px 9px;border-radius:12px;font-size:11px;font-weight:800;color:#fff}
+.tag.v{background:var(--verde)} .tag.y{background:var(--amar);color:#333} .tag.o{background:var(--naranja)} .tag.r{background:var(--rojo)} .tag.nd{background:var(--gris)}
+.tag.cumple{background:var(--verde)} .tag.revisar{background:var(--rojo)} .tag.ideal{background:var(--azul)}
+.delta{font-weight:800}.delta.up{color:var(--rojo)}.delta.dn{color:var(--azul)}.delta.ok{color:var(--verde)}
+.empty{text-align:center;padding:54px 20px;color:var(--muted)}
+.empty .big{font-size:42px;margin-bottom:12px}
+.legend{display:flex;gap:15px;flex-wrap:wrap;font-size:11px;color:var(--muted);margin-bottom:12px}
+.legend span{display:flex;align-items:center;gap:5px}
+.legend i{width:11px;height:11px;border-radius:50%;display:inline-block}
+.note{font-size:11.5px;color:var(--muted);font-style:italic;margin-top:9px;line-height:1.5}
+.alertbox{background:var(--acen-soft);border:1px solid #FFCC80;border-radius:9px;padding:12px 14px;font-size:12px;color:#7a3b00;margin-bottom:14px;line-height:1.5}
+.alertbox b{color:var(--acen)}
+.infobox{background:#E3F2FD;border:1px solid #90CAF9;border-radius:9px;padding:12px 14px;font-size:12px;color:#0D47A1;margin:10px 0;line-height:1.5}
+.diag-grp{margin-bottom:16px}
+.diag-grp h3{font-size:12px;color:var(--tit);margin:0 0 7px}
+.chip{display:inline-block;background:var(--celda);border-radius:14px;padding:4px 11px;margin:2px;font-size:11px;font-weight:600}
+.chip.bad{background:#FFEBEE;color:#B71C1C}
+.chip.ok{background:#E8F5E9;color:#1B5E20}
+small.hint{color:var(--muted);font-size:11px}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:7px}
+.cal .d{border:1px solid var(--line);border-radius:9px;padding:10px;min-height:92px;font-size:11px}
+.cal .d .dn{font-weight:800;color:var(--tit);margin-bottom:5px}
+.cal .d.pico{background:#FFF3E0;border-color:#FFB74D}
+.cal .d.valle{background:#E8F5E9;border-color:#A5D6A7}
+.cal .d.rampa{background:#E3F2FD;border-color:#90CAF9}
+.cal .d .lbl{display:inline-block;font-size:9px;font-weight:800;padding:2px 6px;border-radius:5px;margin-top:4px}
+.cal .d.pico .lbl{background:var(--acen);color:#fff}
+.cal .d.valle .lbl{background:var(--verde);color:#fff}
+.cal .d.rampa .lbl{background:var(--azul);color:#fff}
+.retro-input{width:90px;padding:5px 7px;font-size:12px;border:1px solid var(--acen);border-radius:6px;font-family:inherit;text-align:right}
+.daypill{display:inline-block;padding:3px 10px;border-radius:14px;font-size:11px;font-weight:800;margin:2px}
+.daypill.pico{background:var(--acen);color:#fff}.daypill.valle{background:var(--verde);color:#fff}.daypill.rampa{background:var(--azul);color:#fff}
+@media(max-width:640px){.kpi .v{font-size:21px}.cols{grid-template-columns:1fr}.colwrap.proj{margin-left:0;margin-top:8px}}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">
+    <svg width="26" height="26" viewBox="0 0 24 24" fill="none"><path d="M3 15c1.5 0 1.5 1.2 3 1.2S10.5 15 12 15s1.5 1.2 3 1.2S19.5 15 21 15" stroke="#fff" stroke-width="1.9" stroke-linecap="round"/><path d="M3 19c1.5 0 1.5 1.2 3 1.2S10.5 19 12 19s1.5 1.2 3 1.2S19.5 19 21 19" stroke="#fff" stroke-width="1.9" stroke-linecap="round" opacity=".7"/><path d="M7 11V5.5A1.5 1.5 0 0 1 8.5 4M13 11V5.5A1.5 1.5 0 0 1 14.5 4" stroke="#fff" stroke-width="1.9" stroke-linecap="round"/></svg>
+  </div>
+  <div>
+    <h1>MONITOR INTELIGENTE DE PISCINAS</h1>
+    <div class="sub">Mediciones + Insumos · Proyección y cumplimiento · Resolución 234 de 2026</div>
+  </div>
+  <div class="spacer"></div>
+  <div class="norm">36 vasos · 11 sedes</div>
+</header>
+
+<div class="wrap">
+
+  <div class="panel">
+    <h2>Conexión de datos</h2>
+    <div class="row">
+      <div class="fld">
+        <label>1 · Enlace Google Sheets — Mediciones del piscinero (CSV)</label>
+        <input type="text" id="linkMed" placeholder="Pega el enlace de la hoja de mediciones">
+      </div>
+      <div class="fld">
+        <label>2 · Enlace Google Sheets — Salidas de insumos (CSV)</label>
+        <input type="text" id="linkIns" placeholder="Pega el enlace de la hoja de insumos (ASEOS u OfficeTrack)">
+      </div>
+      <div style="display:flex;gap:8px">
+        <button class="acc" onclick="connectLinks()">Conectar</button>
+        <button class="gh" onclick="reloadNow()">↻ Recargar</button>
+      </div>
+    </div>
+    <div class="row" style="margin-top:12px">
+      <div class="fld" style="flex:2">
+        <label>O cargar archivos (detecta el tipo automáticamente)</label>
+        <div class="drop" id="drop">Arrastra aquí los archivos .csv / .xlsx, o haz clic para elegir<br><small class="hint">Mediciones del piscinero · Salidas ASEOS La Perfección · Salidas OfficeTrack</small></div>
+        <input type="file" id="file" multiple accept=".csv,.xlsx,.tsv,.txt" style="display:none">
+      </div>
+      <div class="fld" style="min-width:150px;max-width:190px">
+        <label>Auto-actualización</label>
+        <select id="auto" onchange="setAuto()">
+          <option value="0">Manual</option>
+          <option value="120">Cada 2 min</option>
+          <option value="300">Cada 5 min</option>
+          <option value="600">Cada 10 min</option>
+        </select>
+      </div>
+      <div style="display:flex;gap:8px">
+        <button class="gh" onclick="loadDemo()">Ver con datos de ejemplo</button>
+      </div>
+    </div>
+    <div id="status" class="status"></div>
+  </div>
+
+  <div id="app" style="display:none">
+
+    <!-- FILTROS GLOBALES -->
+    <div class="filterbar">
+      <div class="ftitle">Filtros del tablero</div>
+      <div class="row">
+        <div class="fld" style="max-width:170px"><label>Desde</label><input type="date" id="fDesde" onchange="renderAll()"></div>
+        <div class="fld" style="max-width:170px"><label>Hasta</label><input type="date" id="fHasta" onchange="renderAll()"></div>
+        <div class="fld" style="max-width:210px"><label>Sede</label><select id="fSede" onchange="onSedeChange()"><option value="">Todas las sedes</option></select></div>
+        <div class="fld" style="max-width:230px"><label>Piscina</label><select id="fPisc" onchange="renderAll()"><option value="">Todas las piscinas</option></select></div>
+        <div style="display:flex;gap:8px"><button class="gh sm" onclick="resetFiltros()">Restablecer rango</button></div>
+      </div>
+      <div id="filtInfo" class="note" style="margin-top:8px"></div>
+    </div>
+
+    <div class="tabs">
+      <div class="tab active" data-v="tablero">Tablero</div>
+      <div class="tab" data-v="comp">Medido vs Proyectado</div>
+      <div class="tab" data-v="consumo">Consumo por tratamiento</div>
+      <div class="tab" data-v="cal">Calendario de tratamiento</div>
+      <div class="tab" data-v="diag">Diagnóstico de fuentes</div>
+      <div class="tab" data-v="param">Parámetros</div>
+    </div>
+
+    <!-- TABLERO -->
+    <div class="view active" id="v-tablero">
+      <div class="kpis" id="kpis"></div>
+      <div class="panel" id="indicadoresPanel"></div>
+      <div class="legend">
+        <span><i class="dot v"></i> Sin riesgo</span>
+        <span><i class="dot y"></i> Riesgo bajo</span>
+        <span><i class="dot o"></i> Riesgo medio</span>
+        <span><i class="dot nd"></i> Sin medición</span>
+        <span style="color:var(--muted)">· IRAPI ponderado: Cl libre 20% · ORP 15% · pH 10% · Turbidez 5% · CYA 5% (Girardot). Cloro combinado no pondera.</span>
+        <span style="margin-left:auto"><button class="gh sm" id="btnProj" onclick="toggleProj()">Mostrar proyección pH/cloro</button></span>
+      </div>
+      <div id="tablero"></div>
+    </div>
+
+    <!-- MEDIDO VS PROYECTADO -->
+    <div class="view" id="v-comp">
+      <div class="alertbox"><b>Base = última AT y dureza medidas dentro del rango filtrado.</b> Las proyecciones usan solo el bisulfato (AT) y el cloro de calcio (dureza) consumidos <b>después</b> de esa fecha de medición. El ΔAT retrolavado necesita el volumen de purga, que puedes registrar manualmente por vaso. Si no hay bisulfato ni retrolavado posteriores, la proyección iguala la última medición del rango.</div>
+      <div id="comp"></div>
+    </div>
+
+    <!-- CONSUMO Y PEDIDO -->
+    <div class="view" id="v-consumo">
+      <div class="alertbox">Consumo total de cada producto en el <b>rango filtrado</b>, respetando el filtro de <b>sede</b> y <b>piscina</b>, con clasificación del periodo en días <b>pico</b> (sáb–dom), <b>valle</b> (lun–mié) o <b>rampa</b> (jue–vie). La proyección a fin de mes usa el <b>ritmo diario del propio rango filtrado</b> (por sede, por piscina o global según el filtro) y estima las unidades a corregir en ppm.</div>
+      <div id="consumo"></div>
+    </div>
+
+    <!-- CALENDARIO -->
+    <div class="view" id="v-cal">
+      <div class="alertbox"><b>Días valle</b> (lun–mié): tratamiento en bloque, alcalinidad y turbidez con retrolavado previo. <b>Días rampa</b> (jue–vie): preparación. <b>Días pico</b> (sáb–dom): mayor demanda de cloro y el pH sube más.</div>
+      <div id="cal"></div>
+    </div>
+
+    <div class="view" id="v-diag"><div id="diag"></div></div>
+
+    <div class="view" id="v-param">
+      <div class="panel"><h2>Constantes y agua de reposición</h2><div id="param"></div></div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+/* ===================== CONSTANTES ===================== */
+const P = {
+  at_rep:25, dur_rep:10, ph_obj:7.3,
+  cl_ideal_estricta:4, cl_ideal_normal:2.5,
+  k_at_bisulfato:416.5, k_bicarbonato:1.675, k_ph_bisulfato:3.845,
+  pureza:0.68, conc_naoh:0.15, dur_por_cl:0.8, cleanblue_por_m3:7,
+  corte_dia:12
+};
+
+const POOLS = [
+ ["CUR","Olimpica 1",1950,"Normal"],["CUR","Olimpica 2",2100,"Normal"],
+ ["CUR","Recreativa",496,"Normal"],["CUR","Semiolimpica",515,"Normal"],
+ ["CUR","Jacuzzi 1",15,"Estricta"],["CUR","Jacuzzi 2",15,"Estricta"],
+ ["CALLE 94","Semiolimpica",320,"Normal"],["CALLE 94","Jacuzzi",15,"Estricta"],
+ ["Mofli","Recreativa 1",43,"Normal"],["Mofli","Recreativa 2",43,"Normal"],
+ ["Suba","Gestantes",90,"Normal"],["Suba","Infantil",47,"Normal"],
+ ["Suba","Recreativa",445,"Normal"],["Suba","Semiolimpica",644,"Normal"],
+ ["Carrera 60","Jacuzzi",1.5,"Estricta"],["Carrera 60","Romana 1",22.4,"Estricta"],
+ ["Carrera 60","Romana 2",17.24,"Estricta"],["Carrera 60","Semiolimpica",221.3,"Normal"],
+ ["Centro Mayor","Jacuzzi 1",1.3,"Estricta"],["Centro Mayor","Jacuzzi 2",1.3,"Estricta"],
+ ["Centro Mayor","Romana 1",12.5,"Estricta"],["Centro Mayor","Romana 2",12.5,"Estricta"],
+ ["Centro Mayor","Semiolimpica",383,"Normal"],["Centro Mayor","Acuamotricidad",158,"Normal"],
+ ["Centro Mayor","Relajacion",104,"Estricta"],["Centro Mayor","Familiar",147,"Normal"],
+ ["Centro Mayor","Infantil",55,"Normal"],["Cajica","Recreativa",26,"Normal"],
+ ["Cajica","Semiolimpica",440,"Normal"],["220","Semiolimpica",397,"Normal"],
+ ["220","Recreativa 1",35,"Normal"],["220","Recreativa 2",35,"Normal"],
+ ["Girardot","Recreativa",40,"Normal"],["CAFAM","Semiolimpica",433,"Normal"],
+ ["CAFAM","Infantil",73,"Normal"],["SALVAMENTO","Semiolimpica",500,"Normal"],
+].map(a=>({sede:a[0],piscina:a[1],vol:a[2],tipo:a[3]}));
+
+const SEDE_ORDER = ["CUR","CALLE 94","Mofli","Suba","Carrera 60","Centro Mayor","Cajica","220","Girardot","CAFAM","SALVAMENTO"];
+
+/* ===================== NORMALIZACIÓN ===================== */
+function deacc(s){return (s||"").toString().normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().trim();}
+function clean(s){return deacc(s).replace(/[^a-z0-9 ]/g," ").replace(/\s+/g," ").trim();}
+
+function normSede(raw){
+  const c = clean(raw);
+  const map = {
+    "cur":"CUR","cafam":"CAFAM","centro mayor":"Centro Mayor","cajica":"Cajica",
+    "calle 94":"CALLE 94","salvamento":"SALVAMENTO","fuentes":"Fuentes",
+    "carrera 60":"Carrera 60","carrera60":"Carrera 60",
+    "mofli":"Mofli","cef":"Mofli",
+    "220":"220","calle 220":"220",
+    "girardot":"Girardot","jardin girardot":"Girardot","jardin municipal girardot":"Girardot",
+    "suba":"Suba","suba integral":"Suba"
+  };
+  if(map[c]) return map[c];
+  if(c.includes("centro mayor"))return "Centro Mayor";
+  if(c.includes("carrera"))return "Carrera 60";
+  if(c.includes("girardot"))return "Girardot";
+  if(c.includes("suba"))return "Suba";
+  if(c.includes("calle 94"))return "CALLE 94";
+  if(c.includes("220"))return "220";
+  if(c.includes("cafam"))return "CAFAM";
+  if(c.includes("salvamento"))return "SALVAMENTO";
+  if(c.includes("cajica"))return "Cajica";
+  if(c.includes("fuentes"))return "Fuentes";
+  if(c.includes("mofli")||c==="cef")return "Mofli";
+  if(c.includes("cur"))return "CUR";
+  return raw? raw.toString().trim():"";
+}
+/* Normaliza nombre de piscina + EQUIVALENCIAS solicitadas */
+function normPisc(raw, sede){
+  let c = clean(raw);
+  c = c.replace(/\bhidromasaje\b/g,"romana");
+  c = c.replace(/\biii\b/g,"3").replace(/\bii\b/g,"2").replace(/\bi\b/g,"1");
+  c = c.replace(/\s+/g," ").trim();
+  // CURSOS = SEMIOLIMPICA
+  if(c.startsWith("cursos")||c==="curso") c="semiolimpica";
+  // OLÍMPICA I/II -> OLIMPICA 1/2 (ya cubierto por conversión romana, refuerzo explícito)
+  if(c.startsWith("olimpica 1")) c="olimpica 1";
+  if(c.startsWith("olimpica 2")) c="olimpica 2";
+  // Equivalencias por sede
+  const ns = normSede(sede);
+  if(ns==="Girardot" && c.includes("infantil")) c="recreativa";
+  if(ns==="SALVAMENTO" && c.includes("salvamento")) c="semiolimpica";
+  return c;
+}
+function poolKey(sede,pisc){ return normSede(sede)+"||"+normPisc(pisc,sede); }
+const POOL_INDEX = {};
+POOLS.forEach(p=>{ POOL_INDEX[poolKey(p.sede,p.piscina)] = p; });
+
+function matchPool(sede,pisc){
+  const k = poolKey(sede,pisc);
+  if(POOL_INDEX[k]) return POOL_INDEX[k];
+  const ns=normSede(sede), np=normPisc(pisc,sede);
+  let cands = POOLS.filter(p=>normSede(p.sede)===ns);
+  let exact = cands.find(p=>normPisc(p.piscina,p.sede)===np);
+  if(exact) return exact;
+  let starts = cands.find(p=>np.startsWith(normPisc(p.piscina,p.sede))||normPisc(p.piscina,p.sede).startsWith(np));
+  if(starts) return starts;
+  // si la sede solo tiene un vaso del mismo tipo base (semiolimpica/recreativa) intenta por base
+  let base = np.split(" ")[0];
+  let byBase = cands.filter(p=>normPisc(p.piscina,p.sede).startsWith(base));
+  if(byBase.length===1) return byBase[0];
+  return null;
+}
+
+/* productos: substring sobre nombre normalizado */
+function normProd(raw){
+  const c = clean(raw);
+  if(c.includes("hipoclorito de sodio")) return {canon:"hipoclorito_sodio",unit:"lt",label:"Hipoclorito de sodio"};
+  if(c.includes("super blu")||c.includes("clean blue")||c.includes("floculante")) return {canon:"floculante",unit:"lt",label:"Clean Blue (floculante)"};
+  if(c.includes("bicarbonato")) return {canon:"bicarbonato",unit:"kg",label:"Bicarbonato de sodio"};
+  if(c.includes("ph minus")||c.includes("corrector de ph")||c.includes("bisulfato")) return {canon:"bisulfato",unit:"kg",label:"Bisulfato (corrector pH ácido)"};
+  if(c.includes("pulsar")||c.includes("hth")||c.includes("hipoclorito de calcio")) return {canon:"pulsar",unit:"kg",label:"Pulsar / HTH (hipoclorito de calcio)"};
+  return null;
+}
+
+function num(v){ if(v===null||v===undefined)return null; let s=v.toString().trim(); if(s==="")return null; s=s.replace(",", "."); s=s.replace(/[^0-9.\-]/g,""); if(s===""||s===".")return null; const n=parseFloat(s); return isNaN(n)?null:n; }
+/* turbidez a número (NTU). Si viene cualitativa, se mapea: baja<=1 (cumple), media/alta >1 (incumple) */
+function turbVal(raw){
+  if(raw==null||raw==="") return null;
+  const n=num(raw); if(n!=null) return n;
+  const c=clean(raw);
+  if(c.includes("baja")) return 0.5;
+  if(c.includes("media")) return 1.5;
+  if(c.includes("alta")) return 3;
+  return null;
+}
+const MESES={ene:0,enero:0,feb:1,febrero:1,mar:2,marzo:2,abr:3,abril:3,may:4,mayo:4,jun:5,junio:5,jul:6,julio:6,ago:7,agosto:7,sep:8,sept:8,set:8,septiembre:8,oct:9,octubre:9,nov:10,noviembre:10,dic:11,diciembre:11};
+function parseFecha(raw){
+  if(!raw) return null;
+  let s = raw.toString().trim();
+  let m;
+  if((m=s.match(/^(\d{1,2})\s+([a-záéíóú]+)\.?\s+(\d{4})$/i))){ const mm=MESES[deacc(m[2]).slice(0,4)]??MESES[deacc(m[2]).slice(0,3)]; if(mm!=null) return new Date(+m[3],mm,+m[1]); }
+  if((m=s.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})$/))) return new Date(+m[3],+m[2]-1,+m[1]);
+  if((m=s.match(/^(\d{4})[\/\-](\d{1,2})[\/\-](\d{1,2})$/))) return new Date(+m[1],+m[2]-1,+m[3]);
+  if((m=s.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{2})$/))) return new Date(2000+ +m[3],+m[2]-1,+m[1]);
+  const d=new Date(s); return isNaN(d)?null:d;
+}
+function fmtFecha(d){ if(!d)return "—"; return d.toLocaleDateString("es-CO",{day:"2-digit",month:"short",year:"numeric"});}
+function ymd(d){ return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); }
+function fromInput(v){ if(!v)return null; const p=v.split("-"); return new Date(+p[0],+p[1]-1,+p[2]); }
+function mesKey(d){ return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0"); }
+function mesNombre(k){ const[y,m]=k.split("-"); return new Date(+y,+m-1,1).toLocaleDateString("es-CO",{month:"short",year:"numeric"}); }
+
+/* ===================== CSV ===================== */
+function parseCSV(text){
+  text = text.replace(/^\uFEFF/,"");
+  const head = text.split(/\r?\n/)[0]||"";
+  const sep = (head.split("\t").length>head.split(",").length) ? "\t" : (head.split(";").length>head.split(",").length?";":",");
+  const rows=[]; let row=[],cur="",q=false;
+  for(let i=0;i<text.length;i++){const ch=text[i];
+    if(q){ if(ch=='"'){ if(text[i+1]=='"'){cur+='"';i++;} else q=false;} else cur+=ch;}
+    else{ if(ch=='"')q=true; else if(ch===sep){row.push(cur);cur="";} else if(ch=="\n"){row.push(cur);rows.push(row);row=[];cur="";} else if(ch=="\r"){} else cur+=ch;}
+  }
+  if(cur!==""||row.length){row.push(cur);rows.push(row);}
+  return rows.filter(r=>r.some(c=>c.trim()!==""));
+}
+/* Auto-detección de fila de encabezados (la hoja del piscinero trae título/metadatos arriba) */
+function findHeaderRow(rows){
+  const sig=["fecha","piscina","sede","movimiento","n producto","nombre producto","cantidad","alcalinidad","dureza","cloro residual libre 1","ph 1","usuario","elaborado","cloro"];
+  let best=0,bestScore=-1;
+  const lim=Math.min(rows.length,12);
+  for(let i=0;i<lim;i++){
+    const cells=rows[i].map(c=>clean(c));
+    let score=0; sig.forEach(s=>{ if(cells.some(c=>c===s||(s.length>4&&c.includes(s)))) score++; });
+    if(score>bestScore){bestScore=score;best=i;}
+  }
+  return best;
+}
+function toObjects(rows){
+  if(!rows.length) return {headers:[],data:[]};
+  const hr=findHeaderRow(rows);
+  const headers = rows[hr].map(h=>h.trim());
+  const data = rows.slice(hr+1).map(r=>{const o={};headers.forEach((h,i)=>o[h]=(r[i]!==undefined?r[i].trim():""));return o;}).filter(o=>Object.values(o).some(x=>x!==""));
+  return {headers,data,headerRow:hr};
+}
+function H(obj,...names){
+  const keys=Object.keys(obj);
+  for(const n of names){ const nn=clean(n); const k=keys.find(k=>clean(k)===nn); if(k!==undefined) return obj[k]; }
+  for(const n of names){ const nn=clean(n); const k=keys.find(k=>clean(k).includes(nn)); if(k!==undefined) return obj[k]; }
+  return undefined;
+}
+function detectTipo(headers){
+  const set = headers.map(h=>clean(h));
+  const has=x=>set.some(h=>h.includes(x));
+  if(has("cloro residual libre 1")) return "med";
+  if(has("alcalinidad")&&has("dureza")&&has("elaborado")) return "med";
+  if(has("alcalinidad")&&has("cloro residual libre")) return "med";
+  if(has("movimiento")&&has("n producto")) return "aseos";
+  if(has("observaciones")&&(has("nombre producto")||has("usuario"))) return "officetrack";
+  if(has("nombre producto")&&has("cantidad")) return "officetrack";
+  if(has("n producto")) return "aseos";
+  if(has("cloro")||has("alcalinidad")) return "med";
+  return "desconocido";
+}
+
+/* ===================== ESTADO ===================== */
+let MED=[];
+let MOVS=[];
+let DIAG={med:null,ins:null,unmapped_prod:new Set(),unmapped_pool:new Set(),sin_vol:new Set()};
+let autoTimer=null, lastLinks={med:"",ins:""};
+let SHOW_PROJ=false;
+let RETRO={};   // volumen de purga manual por poolKey (m³)
+let DEMANDA_MANUAL=null; // ppm/día demanda esperada manual (global)
+
+/* ===================== PARSEO MEDICIONES ===================== */
+function parseMediciones(headers,data){
+  DIAG.med={headers,n:data.length};
+  const out=[];
+  for(const o of data){
+    const sede=H(o,"SEDE"), pisc=H(o,"PISCINA"), fechaRaw=H(o,"FECHA");
+    if(!sede||!pisc) continue;
+    const f=parseFecha(fechaRaw);
+    const pool=matchPool(sede,pisc);
+    if(!pool) DIAG.unmapped_pool.add(normSede(sede)+" / "+pisc);
+    // suma + conteo de las 3 muestras (para promediar lecturas individuales entre fechas)
+    const sc=(...xs)=>{const v=xs.map(num).filter(x=>x!=null);return {s:v.reduce((a,b)=>a+b,0),n:v.length};};
+    const cll_sc=sc(H(o,"CLORO RESIDUAL LIBRE 1"),H(o,"CLORO RESIDUAL LIBRE 2"),H(o,"CLORO RESIDUAL LIBRE 3"));
+    const clc_sc=sc(H(o,"CLORO COMBINADO 1"),H(o,"CLORO COMBINADO 2"),H(o,"CLORO COMBINADO 3"));
+    const ph_sc =sc(H(o,"PH 1"),H(o,"PH 2"),H(o,"PH 3"));
+    const tmp_sc=sc(H(o,"TEMPERATURA 1"),H(o,"TEMPERATURA 2"),H(o,"TEMPERATURA 3"));
+    const cl_libre=cll_sc.n?cll_sc.s/cll_sc.n:null;
+    const cl_comb =clc_sc.n?clc_sc.s/clc_sc.n:null;
+    const ph      =ph_sc.n? ph_sc.s/ph_sc.n :null;
+    const temp    =tmp_sc.n?tmp_sc.s/tmp_sc.n:null;
+    const ph1=num(H(o,"PH 1")), t1=num(H(o,"TEMPERATURA 1"));
+    const alc=num(H(o,"ALCALINIDAD")), dur=num(H(o,"DUREZA"));
+    let isl=num(H(o,"INDICEL"));
+    if(isl==null && alc!=null && dur!=null && ph1!=null && t1!=null)
+      isl = ph1 + (0.4348*Math.log(dur)-0.395) + (0.4349*Math.log(alc)+0.0044) + (0.0207*t1+0.0551) - 12.1;
+    if(!pool && !f) continue;
+    out.push({
+      sede:pool?pool.sede:normSede(sede), piscina:pool?pool.piscina:pisc, pool, fecha:f,
+      orp:num(H(o,"ORP")), turbidez:(H(o,"TURBIDEZ")||"").toString().trim(), turb_num:turbVal(H(o,"TURBIDEZ")),
+      acidoc:num(H(o,"ACIDOC")), alc, dur, isl,
+      cl_libre, cl_comb, ph, temp, ph1, t1,
+      ph_sc, cll_sc, clc_sc, tmp_sc, elaborado:H(o,"ELABORADO POR")||""
+    });
+  }
+  return out;
+}
+
+/* ===================== PARSEO INSUMOS ===================== */
+function parseInsumos(tipo,headers,data){
+  DIAG.ins={headers,n:data.length,tipo};
+  const out=[];
+  for(const o of data){
+    let fechaRaw,movRaw,prodRaw,cantRaw,sedeRaw,piscRaw,usrRaw;
+    if(tipo==="aseos"){
+      fechaRaw=H(o,"FECHA"); movRaw=H(o,"MOVIMIENTO"); prodRaw=H(o,"N PRODUCTO");
+      cantRaw=H(o,"CANTIDAD"); sedeRaw=H(o,"SEDE"); piscRaw=H(o,"PISCINA"); usrRaw=H(o,"NOMBRE");
+    } else {
+      fechaRaw=H(o,"FECHA"); movRaw="SALIDA"; prodRaw=H(o,"NOMBRE PRODUCTO","N PRODUCTO");
+      cantRaw=H(o,"CANTIDAD"); sedeRaw=H(o,"SEDE"); piscRaw=H(o,"PISCINA"); usrRaw=H(o,"USUARIO","NOMBRE");
+    }
+    if(!prodRaw) continue;
+    const pinfo=normProd(prodRaw);
+    if(!pinfo){ DIAG.unmapped_prod.add((prodRaw||"").toString().trim()); continue; }
+    const mov=clean(movRaw||"salida");
+    const tipoMov = mov.includes("salida")?"SALIDA":(mov.includes("entrada")?"ENTRADA":(mov.includes("control")?"CONTROL":"SALIDA"));
+    const cant=num(cantRaw);
+    const pool=matchPool(sedeRaw,piscRaw);
+    out.push({
+      fecha:parseFecha(fechaRaw), tipo:tipoMov, prod:pinfo.canon, label:pinfo.label, unit:pinfo.unit,
+      cant:cant, sede:normSede(sedeRaw), pisc:piscRaw, pool, usuario:usrRaw||""
+    });
+  }
+  return out;
+}
+
+/* ===================== FILTROS ===================== */
+function dataBounds(){
+  let mn=null,mx=null;
+  MED.concat(MOVS).forEach(x=>{ if(x.fecha){ if(!mn||x.fecha<mn)mn=x.fecha; if(!mx||x.fecha>mx)mx=x.fecha; } });
+  return {mn,mx};
+}
+function getFilt(){
+  return {
+    desde: fromInput(document.getElementById("fDesde").value),
+    hasta: fromInput(document.getElementById("fHasta").value),
+    sede: document.getElementById("fSede").value,
+    pisc: document.getElementById("fPisc").value
+  };
+}
+function inRange(d,f){ if(!d)return false; if(f.desde&&d<f.desde)return false; if(f.hasta){const h=new Date(f.hasta);h.setHours(23,59,59);if(d>h)return false;} return true; }
+function poolPassFilter(pool,f){
+  if(f.sede && pool.sede!==f.sede) return false;
+  if(f.pisc && pool.piscina!==f.pisc) return false;
+  return true;
+}
+
+/* ===================== MOTOR DE CÁLCULO ===================== */
+function rango(tipo){
+  const est = tipo==="Estricta";
+  return {
+    ph:[6.8,7.3],
+    cl_libre: est?[2.0,5.0]:[1.5,4.0], cl_libre_ideal: est?[3,5]:[2,4],
+    cl_comb_max: est?0.4:0.3,
+    alc:[80,150], alc_ideal:[80,120],
+    dur_max:700, dur_ideal:400,
+    orp_max:700, isl:[-0.5,0.5], isl_ideal:[-0.3,0.3], acidoc_max:15
+  };
+}
+function alcObjetivo(dur){
+  if(dur==null) return [80,120];
+  if(dur<200) return [100,120];
+  if(dur<=350) return [90,110];
+  if(dur<=500) return [80,100];
+  return [80,90];
+}
+/* última medición del pool con fecha <= 'hasta' (si hasta es null, la más reciente) */
+function ultimaMedHasta(pool,hasta){
+  let ms=MED.filter(m=>m.pool===pool && m.fecha);
+  if(hasta){ const h=new Date(hasta);h.setHours(23,59,59); ms=ms.filter(m=>m.fecha<=h); }
+  ms.sort((a,b)=>b.fecha-a.fecha);
+  if(!ms.length){ const any=MED.filter(m=>m.pool===pool); return any[0]||null; }
+  const base={...ms[0]};
+  for(const fld of ["alc","dur","isl"]){ if(base[fld]==null){ const w=ms.find(m=>m[fld]!=null); if(w){base[fld]=w[fld]; base[fld+"_fecha"]=w.fecha;} } else base[fld+"_fecha"]=ms[0].fecha;}
+  return base;
+}
+/* mediciones del pool DENTRO del rango */
+function medsEnRango(pool,f){
+  return MED.filter(m=>m.pool===pool && m.fecha && inRange(m.fecha,f)).sort((a,b)=>b.fecha-a.fecha);
+}
+/* dosis (salidas) del pool dentro del rango */
+function dosisEnRango(pool,f){
+  const acc={pulsar:0,bisulfato:0,bicarbonato:0,floculante:0,hipoclorito_sodio:0};
+  MOVS.filter(m=>m.pool===pool && m.tipo==="SALIDA" && m.cant!=null && inRange(m.fecha,f))
+      .forEach(m=>acc[m.prod]+=m.cant);
+  return acc;
+}
+/* dosis posteriores a la fecha de medición base (estrictamente después) y hasta la fecha final del filtro */
+function dosisDespues(pool, fechaBase, hasta){
+  const acc={pulsar:0,bisulfato:0,bicarbonato:0,floculante:0,hipoclorito_sodio:0};
+  const h = hasta? (()=>{const d=new Date(hasta);d.setHours(23,59,59);return d;})() : null;
+  MOVS.filter(m=>m.pool===pool && m.tipo==="SALIDA" && m.cant!=null && m.fecha
+      && (!fechaBase || m.fecha>fechaBase) && (!h || m.fecha<=h))
+      .forEach(m=>acc[m.prod]+=m.cant);
+  return acc;
+}
+
+/* IRAPI por ponderación de riesgo (suma de pesos de los parámetros que incumplen).
+   Pesos: ORP 15%, pH 10%, Turbidez 5%, Cloro libre 20%, CYA 5% (solo Girardot).
+   Cloro combinado = 0% (no influye). Bandas: ≤10 sin riesgo · 10,1–35 bajo · 35,1–75 medio · 75,1–100 alto. */
+const IRAPI_W={orp:15, ph:10, turb:5, cl_libre:20, cya:5};
+function classifyIRAPI(es, isGirardot){
+  const params = isGirardot? ['cl_libre','orp','ph','turb','cya'] : ['cl_libre','orp','ph','turb'];
+  let score=0, anyData=false; const fails=[];
+  params.forEach(p=>{ const st=es[p]; if(st && st!=='nd'){ anyData=true; if(st!=='v'){ score+=IRAPI_W[p]; fails.push(p);} } });
+  if(!anyData) return {lvl:'nd',txt:'Sin medición',pct:null,fails};
+  let lvl,txt;
+  if(score<=10){lvl='v';txt='Sin riesgo';}
+  else if(score<=35){lvl='y';txt='Riesgo bajo';}
+  else if(score<=75){lvl='o';txt='Riesgo medio';}
+  else {lvl='r';txt='Riesgo alto';}
+  return {lvl,txt,pct:score,fails};
+}
+
+/* ===================== MODELO CRONOLÓGICO pH / ALCALINIDAD =====================
+   Proyecta el pH teórico evento a evento dentro del rango filtrado.
+   - Punto inicial: primer pH medido dentro del rango y última alcalinidad medida
+     disponible (antes del inicio o dentro del rango).
+   - Eventos ordenados cronológicamente: mediciones de alcalinidad, dosificaciones de
+     bisulfato (↓AT, ↓pH), dosificaciones de bicarbonato (↑AT) y retrolavados (↓AT).
+   - Cada nueva medición real de alcalinidad reemplaza la proyectada y la proyección
+     continúa desde ese valor. El modelo NUNCA recalcula hacia atrás.
+   Fórmulas (coherentes con el resto de la app):
+     ΔAT bisulfato   = k_at_bisulfato × kg_bisulfato / V
+     ΔAT bicarbonato = (kg_bicarbonato × 1000) / (k_bicarbonato × V)   [aporte ppm]
+     ΔAT retrolavado = max(0, AT_vigente − AT_reposición) × (Vol_purga / V)
+     ΔpH bisulfato   = (kg_bisulfato × 10000) / (k_ph_bisulfato × V × AT_vigente)
+*/
+function modeloPhCronologico(pool, f, V){
+  const meds = MED.filter(m=>m.pool===pool && m.fecha).sort((a,b)=>a.fecha-b.fecha);
+  // primer pH medido dentro del rango
+  const medsRango = meds.filter(m=>inRange(m.fecha,f));
+  const primerPh = medsRango.find(m=>m.ph!=null);
+  if(!primerPh) return null; // sin pH en el rango no se puede proyectar
+  const tIni = primerPh.fecha;
+
+  // última alcalinidad medida disponible antes o en el inicio del rango
+  const alcsPrevias = meds.filter(m=>m.alc!=null && m.fecha<=tIni);
+  let atVigente = alcsPrevias.length? alcsPrevias[alcsPrevias.length-1].alc : null;
+  // si no hay AT previa, tomar la primera AT del rango como base
+  if(atVigente==null){ const a1=medsRango.find(m=>m.alc!=null); atVigente = a1? a1.alc : 100; }
+
+  // límite superior del rango
+  const hLim = f.hasta? (()=>{const d=new Date(f.hasta);d.setHours(23,59,59);return d;})() : null;
+
+  // ---- construir lista de eventos dentro del rango (desde tIni) ----
+  const ev=[];
+  // mediciones de alcalinidad dentro del rango (corrigen el modelo hacia adelante)
+  meds.filter(m=>m.alc!=null && m.fecha>=tIni && (!hLim||m.fecha<=hLim))
+      .forEach(m=>ev.push({fecha:m.fecha, tipo:"med_alc", alc:m.alc, orden:0}));
+  // dosificaciones (bisulfato / bicarbonato) dentro del rango
+  MOVS.filter(m=>m.pool===pool && m.tipo==="SALIDA" && m.cant!=null && m.fecha
+        && m.fecha>=tIni && (!hLim||m.fecha<=hLim))
+      .forEach(m=>{
+        if(m.prod==="bisulfato")   ev.push({fecha:m.fecha, tipo:"bisulfato", kg:m.cant, orden:2});
+        if(m.prod==="bicarbonato") ev.push({fecha:m.fecha, tipo:"bicarbonato", kg:m.cant, orden:3});
+      });
+  // retrolavado: volumen de purga manual (si existe) → evento único al inicio del rango
+  const volPurga = RETRO[poolKey(pool.sede,pool.piscina)];
+  if(volPurga!=null && volPurga>0){ ev.push({fecha:tIni, tipo:"retrolavado", volPurga, orden:1}); }
+
+  // ordenar cronológicamente; a igual fecha: medición(0) → retrolavado(1) → bisulfato(2) → bicarbonato(3)
+  ev.sort((a,b)=> (a.fecha-b.fecha) || (a.orden-b.orden));
+
+  // ---- recorrer eventos acumulando AT y pH ----
+  let ph = primerPh.ph;
+  const serie=[{fecha:tIni, evento:"pH inicial medido", ph:ph, at:atVigente}];
+  ev.forEach(e=>{
+    if(e.tipo==="med_alc"){
+      // nueva medición real: reemplaza la AT proyectada de aquí en adelante
+      atVigente = e.alc;
+      serie.push({fecha:e.fecha, evento:"Medición de alcalinidad", ph:ph, at:atVigente});
+    } else if(e.tipo==="retrolavado"){
+      const dAT = Math.max(0,(atVigente - P.at_rep)) * (e.volPurga/V);
+      atVigente = Math.max(0, atVigente - dAT);
+      serie.push({fecha:e.fecha, evento:`Retrolavado (−${(Math.round(dAT*10)/10)} ppm AT)`, ph:ph, at:atVigente});
+    } else if(e.tipo==="bisulfato"){
+      const atUso = atVigente>0? atVigente : 100;
+      const dPh = (e.kg*10000)/(P.k_ph_bisulfato*V*atUso);
+      ph = ph - dPh;
+      const dAT = P.k_at_bisulfato*e.kg/V;
+      atVigente = Math.max(0, atVigente - dAT);
+      serie.push({fecha:e.fecha, evento:`Bisulfato ${v(e.kg,2)} kg (−${(Math.round(dPh*100)/100)} pH)`, ph:ph, at:atVigente});
+    } else if(e.tipo==="bicarbonato"){
+      const dAT = (e.kg*1000)/(P.k_bicarbonato*V);
+      atVigente = atVigente + dAT;
+      serie.push({fecha:e.fecha, evento:`Bicarbonato ${v(e.kg,2)} kg (+${(Math.round(dAT*10)/10)} ppm AT)`, ph:ph, at:atVigente});
+    }
+  });
+
+  // pH promedio medido por el piscinero en el rango (promedio de lecturas con dato)
+  let s=0,n=0; medsRango.forEach(m=>{ if(m.ph_sc){ s+=m.ph_sc.s; n+=m.ph_sc.n; } });
+  const ph_real_prom = n? s/n : null;
+
+  return {
+    serie,
+    ph_inicial: primerPh.ph,
+    at_inicial: serie[0].at,
+    ph_proy_final: ph,
+    at_proy_final: atVigente,
+    ph_real_prom,
+    diff: (ph_real_prom!=null)? (ph - ph_real_prom) : null,
+    nEventos: ev.length
+  };
+}
+
+/* Evalúa un vaso para las fechas filtradas */
+function evalPool(pool,f){
+  const V=pool.vol, R=rango(pool.tipo);
+  const r={pool,V,R,estados:{},semaforo:"nd"};
+  const enRango = medsEnRango(pool,f);             // mediciones dentro del rango (desc)
+  const baseMed = ultimaMedHasta(pool, f.hasta);   // última medición <= fecha final
+  const used = enRango.length? enRango : (baseMed?[baseMed]:[]);
+  if(!used.length){ r.med=null; return r; }
+  r.med = enRango[0] || baseMed;
+  r.medEnRango = enRango.length>0;
+  r.nMed = enRango.length;
+  if(used.length){ const fs=used.map(m=>m.fecha).filter(Boolean).sort((a,b)=>a-b); r.fMin=fs[0]; r.fMax=fs[fs.length-1]; }
+
+  // ---- agregación de varias fechas ----
+  // pH, cloro libre, cloro combinado, temperatura: promedio de TODAS las lecturas (muestras 1/2/3) con dato
+  const aggSC=(list,key)=>{let s=0,n=0;list.forEach(m=>{const x=m[key];if(x){s+=x.s;n+=x.n;}});return n?s/n:null;};
+  const aggMean=(list,key)=>{const v=list.map(m=>m[key]).filter(x=>x!=null);return v.length?v.reduce((a,b)=>a+b,0)/v.length:null;};
+  const agg={
+    ph:      aggSC(used,"ph_sc"),
+    cl_libre:aggSC(used,"cll_sc"),
+    cl_comb: aggSC(used,"clc_sc"),
+    temp:    aggSC(used,"tmp_sc"),
+    orp:     aggMean(used,"orp"),                         // promedio de ORP del rango
+    alc_ult: baseMed? baseMed.alc : null,                 // último dato antes de fecha final
+    dur_ult: baseMed? baseMed.dur : null,
+    isl_ult: baseMed? baseMed.isl : null,
+    alc_prom: aggMean(enRango,"alc"),                      // promedio del rango
+    dur_prom: aggMean(enRango,"dur"),
+    isl_prom: aggMean(enRango,"isl"),
+    turbidez: (enRango.find(m=>m.turbidez)||baseMed||{}).turbidez||"",
+    turb: aggMean(used,"turb_num"),
+    acidoc:  aggMean(used,"acidoc")
+  };
+  r.agg=agg;
+  // valores que alimentan estados/IRAPI (promedios; alc/dur/isl: promedio del rango o, si no hay, el último)
+  const Vph=agg.ph, Vcll=agg.cl_libre, Vclc=agg.cl_comb, Vorp=agg.orp;
+  const Valc=agg.alc_prom!=null?agg.alc_prom:agg.alc_ult;
+  const Vdur=agg.dur_prom!=null?agg.dur_prom:agg.dur_ult;
+  const Visl=agg.isl_prom!=null?agg.isl_prom:agg.isl_ult;
+
+  // ----- bases de alcalinidad/dureza: última medición CON dato DENTRO del rango filtrado -----
+  const alcInRange = enRango.filter(m=>m.alc!=null);   // enRango en orden descendente (más reciente primero)
+  const durInRange = enRango.filter(m=>m.dur!=null);
+  const atBase = alcInRange.length? alcInRange[0].alc : (baseMed? baseMed.alc : null);
+  const atBaseFecha = alcInRange.length? alcInRange[0].fecha : (baseMed? (baseMed.alc_fecha||baseMed.fecha) : null);
+  const durBase = durInRange.length? durInRange[0].dur : (baseMed? baseMed.dur : null);
+  const durBaseFecha = durInRange.length? durInRange[0].fecha : (baseMed? (baseMed.dur_fecha||baseMed.fecha) : null);
+  r.atBase=atBase; r.atBaseFecha=atBaseFecha; r.durBase=durBase; r.durBaseFecha=durBaseFecha;
+
+  const volPurga = RETRO[poolKey(pool.sede,pool.piscina)];
+  const hayRetro = volPurga!=null && volPurga>0;
+  r.volPurga = volPurga;
+
+  // dosis POSTERIORES a la fecha de medición base (y hasta la fecha final del filtro)
+  const dosAlc = dosisDespues(pool, atBaseFecha, f.hasta);   // bisulfato para AT
+  const dosDur = dosisDespues(pool, durBaseFecha, f.hasta);  // cloro de calcio para dureza
+  const dos = dosisEnRango(pool,f);                          // para columna teórica pH/cloro y dosis recomendada
+  r.dos=dos; r.dosAlc=dosAlc; r.dosDur=dosDur;
+
+  // ----- proyección de ALCALINIDAD -----
+  const hayBis = dosAlc.bisulfato>0;
+  if(atBase==null){
+    r.at_proy=null; r.at_proy_msg="no es posible calcular por falta de datos";
+  } else if(!hayBis && !hayRetro){
+    r.at_proy = atBase; r.at_proy_eq = "última AT medida en el rango (sin bisulfato ni retrolavado posterior)";
+  } else {
+    const dAT_bis = P.k_at_bisulfato*dosAlc.bisulfato/V;
+    const dAT_ret = hayRetro? (Math.max(0,(atBase - P.at_rep)) * (volPurga/V)) : 0;
+    r.dAT_bis=dAT_bis; r.dAT_ret=dAT_ret;
+    r.at_proy = atBase - dAT_bis - dAT_ret;
+    r.at_proy_eq = "AT medida − ΔAT bisulfato"+(hayRetro?" − ΔAT retrolavado":" (sin retrolavado registrado)");
+  }
+
+  // ----- proyección de DUREZA -----
+  const cl_calcio_dur = (dosDur.pulsar*P.pureza*1000)/V;
+  const hayCloro = dosDur.pulsar>0;
+  if(durBase==null){
+    r.dur_proy=null; r.dur_proy_msg="no es posible calcular por falta de datos";
+  } else if(!hayCloro && !hayRetro){
+    r.dur_proy = durBase; r.dur_proy_eq="última dureza medida en el rango (sin cloro ni retrolavado posterior)";
+  } else {
+    const dur_aporte = P.dur_por_cl*cl_calcio_dur;
+    const dur_ret = hayRetro? (Math.max(0,(durBase - P.dur_rep)) * (volPurga/V)) : 0;
+    r.dur_aporte=dur_aporte; r.dur_ret=dur_ret;
+    r.dur_proy = durBase + dur_aporte - dur_ret;
+    r.dur_proy_eq="dureza medida + aporte por cloro de calcio"+(hayRetro?" − pérdida por retrolavado":"");
+  }
+
+  // ----- columna teórica pH y CLORO (promedios + producto aplicado en el rango) -----
+  const cl_calcio = (dos.pulsar*P.pureza*1000)/V;
+  const cl_sodio  = (dos.hipoclorito_sodio*P.conc_naoh*1000)/V;
+  r.cl_calcio=cl_calcio; r.cl_sodio=cl_sodio; r.cl_aportado=cl_calcio+cl_sodio;
+  // Cloro aportado por DÍA (ppm/día): cloro aportado total del rango ÷ días del rango filtrado
+  let diasRango=null;
+  if(f.desde&&f.hasta){ diasRango=Math.max(1,Math.round((f.hasta-f.desde)/86400000)+1); }
+  else if(r.fMin&&r.fMax){ diasRango=Math.max(1,Math.round((r.fMax-r.fMin)/86400000)+1); }
+  r.diasRango=diasRango;
+  r.cl_aportado_dia = (diasRango && r.cl_aportado>0)? r.cl_aportado/diasRango : (r.cl_aportado>0? r.cl_aportado : 0);
+
+  // ----- proyección cronológica de pH y alcalinidad (modelo evento a evento) -----
+  r.phModel = modeloPhCronologico(pool, f, V);
+  // pH proyectado final viene del modelo cronológico; si no hay modelo, usar promedio
+  r.ph_proy = (r.phModel && r.phModel.ph_proy_final!=null)? r.phModel.ph_proy_final : (Vph!=null? Vph : null);
+  r.ph_real_prom = Vph;
+  r.ph_diff = (r.ph_proy!=null && Vph!=null)? (r.ph_proy - Vph) : null;
+  r.cl_proy = (Vcll!=null)? (Vcll + r.cl_aportado) : (r.cl_aportado>0? r.cl_aportado : null);
+
+  // ----- objetivo de alcalinidad por dureza (base = dureza medida en rango) -----
+  r.alcObj = alcObjetivo(durBase!=null?durBase:Vdur);
+
+  // ----- estados de cada parámetro (sobre valores promediados) -----
+  const es={};
+  es.ph = Vph==null?"nd":(Vph>=R.ph[0]&&Vph<=R.ph[1]?"v":(Vph>7.6||Vph<6.5?"r":"o"));
+  es.cl_libre = Vcll==null?"nd":(Vcll>=R.cl_libre[0]&&Vcll<=R.cl_libre[1]?"v":(Vcll<R.cl_libre[0]*0.6||Vcll>R.cl_libre[1]*1.2?"r":"o"));
+  es.cl_comb = Vclc==null?"nd":(Vclc<=R.cl_comb_max?"v":(Vclc>R.cl_comb_max*1.6?"r":"o"));
+  es.alc = Valc==null?"nd":(Valc>=R.alc[0]&&Valc<=R.alc[1]?"v":(Valc<60||Valc>R.alc[1]?"r":"o"));
+  es.dur = Vdur==null?"nd":(Vdur<=R.dur_max?"v":"r");
+  es.isl = Visl==null?"nd":(Visl>=R.isl[0]&&Visl<=R.isl[1]?"v":(Visl<-0.8||Visl>0.8?"r":"o"));
+  es.orp = Vorp==null?"nd":(Vorp<=R.orp_max?"v":"r");
+  es.turb = agg.turb==null?"nd":(agg.turb>1?"o":"v");
+  if(pool.sede==="Girardot") es.cya = agg.acidoc==null?"nd":(agg.acidoc<=R.acidoc_max?"v":"o");
+  r.estados=es;
+
+  // ----- semáforo por IRAPI (ponderado) -----
+  const irapi=classifyIRAPI(es, pool.sede==="Girardot");
+  r.irapi=irapi; r.semaforo=irapi.lvl;
+
+  // ----- dosis recomendadas -----
+  const rec={};
+  const atRef=(r.at_proy!=null?r.at_proy:Valc);
+  if(Vph!=null && Vph>P.ph_obj){ const at=(atRef!=null?atRef:100); rec.bisulfato_g = P.k_ph_bisulfato*V*(Vph-P.ph_obj)/0.1*(at/100); }
+  const objMin=r.alcObj[0];
+  if(atRef!=null && atRef<objMin){ rec.bicarbonato_g=(objMin-atRef)*P.k_bicarbonato*V; rec.bicarbonato_obj=r.alcObj; }
+  const idealCl = pool.tipo==="Estricta"?P.cl_ideal_estricta:P.cl_ideal_normal;
+  if(Vcll!=null && Vcll<R.cl_libre[0]){
+    rec.pulsar_kg=(idealCl-Vcll)*V/(P.pureza*1000);
+    rec.naocl_g=((idealCl-Vcll)*V)/P.conc_naoh;
+  }
+  if(agg.turb!=null && agg.turb>1){ rec.cleanblue_ml=V*P.cleanblue_por_m3; }
+  r.rec=rec;
+  return r;
+}
+
+/* ===================== INDICADORES (acumulativos por mes) ===================== */
+function consumoMensual(){
+  // sobre TODO el conjunto de datos (no filtrado)
+  const prods=["bisulfato","bicarbonato","pulsar","hipoclorito_sodio"];
+  const meses={};
+  MOVS.filter(m=>m.tipo==="SALIDA"&&m.cant!=null&&m.fecha).forEach(m=>{
+    const k=mesKey(m.fecha);
+    meses[k]=meses[k]||{bisulfato:0,bicarbonato:0,pulsar:0,hipoclorito_sodio:0};
+    if(meses[k][m.prod]!=null) meses[k][m.prod]+=m.cant;
+  });
+  const keys=Object.keys(meses).sort();
+  const prom={}; prods.forEach(p=>{ const vals=keys.map(k=>meses[k][p]).filter(x=>x>0); prom[p]= vals.length? vals.reduce((a,b)=>a+b,0)/vals.length : 0; });
+  return {meses,keys,prom,prods};
+}
+
+function indicadores(f){
+  const evals=POOLS.filter(p=>poolPassFilter(p,f)).map(p=>evalPool(p,f));
+  // ISL (acumulativo, todo el dataset) -> promedio
+  const islVals=MED.map(m=>m.isl).filter(x=>x!=null);
+  const islProm = islVals.length? islVals.reduce((a,b)=>a+b,0)/islVals.length : null;
+  let islStat="nd",islTxt="Sin dato";
+  if(islProm!=null){
+    if(islProm>=-0.3&&islProm<=0.3){islStat="ideal";islTxt="Cumple (ideal)";}
+    else if(islProm>=-0.5&&islProm<=0.5){islStat="cumple";islTxt="Cumple normatividad";}
+    else {islStat="revisar";islTxt="No cumple";}
+  }
+  // Dureza (acumulativo) -> % de mediciones dentro del rango normativo (≤700)
+  const durVals=MED.map(m=>m.dur).filter(x=>x!=null);
+  const durOk=durVals.filter(x=>x<=700).length;
+  let durStat="nd",durTxt="Sin dato";
+  if(durVals.length){ const pct=durOk/durVals.length; durStat= pct>=0.999?"cumple":"revisar"; durTxt= pct>=0.999?"Cumple (≤700; ideal 400)":"REQUIERE REVISIÓN"; }
+  // Cloro combinado (depende de fechas filtradas) -> promedio de todos los datos en rango
+  const ccVals=[]; MED.filter(m=>m.pool&&inRange(m.fecha,f)&&poolPassFilter(m.pool,f)).forEach(m=>{ if(m.cl_comb!=null) ccVals.push({v:m.cl_comb,max:rango(m.pool.tipo).cl_comb_max}); });
+  let ccStat="nd",ccTxt="Sin dato",ccProm=null;
+  if(ccVals.length){ ccProm=ccVals.reduce((a,b)=>a+b.v,0)/ccVals.length; const lim=Math.max(...ccVals.map(x=>x.max)); ccStat= ccProm<=lim?"cumple":"revisar"; ccTxt= ccProm<=lim?"Cumple (≤"+lim+" ppm)":"No cumple"; }
+  // Consumo mensual
+  const cm=consumoMensual();
+  return {islProm,islStat,islTxt,durStat,durTxt,durVals,durOk,ccProm,ccStat,ccTxt,cm,evals};
+}
+
+/* ===================== CONSUMO / PEDIDO ===================== */
+function clasificaDia(d){ const w=d.getDay(); if(w===0||w===6)return"pico"; if(w>=1&&w<=3)return"valle"; return"rampa"; }
+/* ¿pasa un movimiento el filtro de sede + piscina? (usa pool si existe; si no, sede) */
+function movPassFilter(m,f){
+  if(f.sede){ const ms = m.pool? m.pool.sede : m.sede; if(ms!==f.sede) return false; }
+  if(f.pisc){ if(!m.pool || m.pool.piscina!==f.pisc) return false; }
+  return true;
+}
+/* volumen total (m³) que corresponde al filtro activo:
+   - sede + piscina  => volumen de esa piscina
+   - sólo sede       => suma de volúmenes de las piscinas de la sede
+   - sin filtro      => suma de volúmenes de todas las piscinas */
+function volumenFiltro(f){
+  return POOLS.filter(p=>(!f.sede||p.sede===f.sede)&&(!f.pisc||p.piscina===f.pisc))
+              .reduce((a,p)=>a+(p.vol||0),0);
+}
+function consumoRango(f){
+  const prods=[["pulsar","Hipoclorito de calcio (kg)"],["bisulfato","Bisulfato (kg)"],["bicarbonato","Bicarbonato (kg)"],["hipoclorito_sodio","Hipoclorito de sodio (L)"],["floculante","Clean Blue (L)"]];
+  const tot={pulsar:0,bisulfato:0,bicarbonato:0,hipoclorito_sodio:0,floculante:0};
+  const porSede={};
+  const movs=MOVS.filter(m=>m.tipo==="SALIDA"&&m.cant!=null&&inRange(m.fecha,f)&&movPassFilter(m,f));
+  movs.forEach(m=>{ tot[m.prod]+=m.cant; const s=(m.pool?m.pool.sede:m.sede)||"(sin sede)"; porSede[s]=porSede[s]||{pulsar:0,bisulfato:0,bicarbonato:0,hipoclorito_sodio:0,floculante:0}; porSede[s][m.prod]+=m.cant; });
+  // clasificación de días del rango
+  const dias={pico:0,valle:0,rampa:0};
+  if(f.desde&&f.hasta){ let d=new Date(f.desde); const h=new Date(f.hasta); while(d<=h){ dias[clasificaDia(d)]++; d=new Date(d.getFullYear(),d.getMonth(),d.getDate()+1);} }
+  return {prods,tot,porSede,dias,movs};
+}
+
+/* ===================== RENDER ===================== */
+function setStatus(msg,kind){const s=document.getElementById("status");s.className="status "+kind;s.innerHTML=msg;}
+function v(x,d=1){return x==null?"—":(Math.round(x*Math.pow(10,d))/Math.pow(10,d)).toLocaleString("es-CO");}
+function emptyMsg(t){return `<div class="empty"><div class="big">📊</div>${t||"Carga las fuentes para ver el análisis."}</div>`;}
+
+function syncFiltros(){
+  const {mn,mx}=dataBounds();
+  const dD=document.getElementById("fDesde"), dH=document.getElementById("fHasta");
+  if(mn&&mx){ dD.min=ymd(mn); dD.max=ymd(mx); dH.min=ymd(mn); dH.max=ymd(mx); if(!dD.value)dD.value=ymd(mn); if(!dH.value)dH.value=ymd(mx); }
+  // sedes presentes
+  const sedesData=[...new Set(MED.filter(m=>m.pool).map(m=>m.pool.sede).concat(MOVS.filter(m=>m.pool).map(m=>m.pool.sede)))];
+  const sedeSel=document.getElementById("fSede"); const cur=sedeSel.value;
+  sedeSel.innerHTML='<option value="">Todas las sedes</option>'+SEDE_ORDER.filter(s=>sedesData.includes(s)).map(s=>`<option value="${s}">${s}</option>`).join("");
+  sedeSel.value=cur;
+  fillPiscinas();
+}
+function fillPiscinas(){
+  const sede=document.getElementById("fSede").value;
+  const psel=document.getElementById("fPisc"); const cur=psel.value;
+  let pools=POOLS.filter(p=>!sede||p.sede===sede);
+  psel.innerHTML='<option value="">Todas las piscinas</option>'+pools.map(p=>`<option value="${p.piscina}">${p.sede==''?'':''}${p.piscina}</option>`).join("");
+  psel.value=cur;
+}
+function onSedeChange(){ fillPiscinas(); renderAll(); }
+function resetFiltros(){ const {mn,mx}=dataBounds(); document.getElementById("fDesde").value=mn?ymd(mn):""; document.getElementById("fHasta").value=mx?ymd(mx):""; document.getElementById("fSede").value=""; fillPiscinas(); document.getElementById("fPisc").value=""; renderAll(); }
+function toggleProj(){ SHOW_PROJ=!SHOW_PROJ; document.getElementById("btnProj").textContent=SHOW_PROJ?"Ocultar proyección pH/cloro":"Mostrar proyección pH/cloro"; document.getElementById("btnProj").className=SHOW_PROJ?"acc sm":"gh sm"; renderTablero(); }
+
+function filtInfoTxt(f){
+  const nMed=MED.filter(m=>m.fecha&&inRange(m.fecha,f)&&(!f.sede||(m.pool&&m.pool.sede===f.sede))&&(!f.pisc||(m.pool&&m.pool.piscina===f.pisc))).length;
+  const nMov=MOVS.filter(m=>m.fecha&&inRange(m.fecha,f)&&(!f.sede||m.sede===f.sede)).length;
+  return `Rango: <b>${f.desde?fmtFecha(f.desde):"inicio"}</b> → <b>${f.hasta?fmtFecha(f.hasta):"fin"}</b> · ${nMed} mediciones y ${nMov} movimientos en el filtro.`;
+}
+
+function renderTablero(){
+  const f=getFilt();
+  document.getElementById("filtInfo").innerHTML=filtInfoTxt(f);
+  const cont=document.getElementById("tablero"); cont.innerHTML="";
+  const pools=POOLS.filter(p=>poolPassFilter(p,f));
+  const evals=pools.map(p=>evalPool(p,f));
+  const conMed=evals.filter(e=>e.med && e.medEnRango);
+  const cuenta={v:0,y:0,o:0,r:0,nd:0}; evals.forEach(e=>cuenta[e.semaforo]++);
+  document.getElementById("kpis").innerHTML=`
+    <div class="kpi"><div class="v">${pools.length}</div><div class="l">Piscinas (filtro)</div></div>
+    <div class="kpi a"><div class="v a">${conMed.length}</div><div class="l">Con medición en rango</div></div>
+    <div class="kpi g"><div class="v g">${cuenta.v}</div><div class="l">Sin riesgo</div></div>
+    <div class="kpi y"><div class="v y">${cuenta.y}</div><div class="l">Riesgo bajo</div></div>
+    <div class="kpi r"><div class="v" style="color:var(--naranja)">${cuenta.o}</div><div class="l">Riesgo medio</div></div>`;
+
+  renderIndicadores(f);
+
+  const sedes=SEDE_ORDER.filter(s=>pools.some(p=>p.sede===s));
+  if(!sedes.length){ cont.innerHTML=emptyMsg("No hay piscinas para el filtro seleccionado."); return; }
+  sedes.forEach(sede=>{
+    const es=evals.filter(e=>e.pool.sede===sede); if(!es.length)return;
+    const cnt={v:0,y:0,o:0,r:0,nd:0}; es.forEach(e=>cnt[e.semaforo]++);
+    const wrap=document.createElement("div");
+    const id="s_"+clean(sede).replace(/ /g,"_");
+    wrap.innerHTML=`<div class="sede-h" onclick="var x=document.getElementById('${id}');x.style.display=x.style.display==='none'?'grid':'none'">
+      <span>${sede}</span><span class="badge">${es.length} vasos · 🟢${cnt.v} 🟡${cnt.y} 🟠${cnt.o} ⚪${cnt.nd}</span></div>
+      <div class="cards" id="${id}">${es.map(cardHTML).join("")}</div>`;
+    cont.appendChild(wrap);
+  });
+}
+
+function mr(k,val,st,suf=""){const cls={v:"good",o:"warn",r:"bad",y:"warn",nd:""};return `<div class="mrow"><span class="k">${k}</span><span class="val ${cls[st]||''}">${val}${suf}</span></div>`;}
+
+function cardHTML(e){
+  const m=e.med, a=e.agg;
+  if(!m||!a) return `<div class="card nd"><div class="ch"><span class="nm">${e.pool.piscina}</span><span class="dot nd"></span></div><div class="cb"><div class="note">Sin medición registrada · Vol ${v(e.V,2)} m³</div></div></div>`;
+  const fueraRango = !e.medEnRango;
+  const multi = e.nMed>1;
+  // muestra "último · prom Y" para dureza/alcalinidad/ISL ("sin datos" si no hay)
+  const SD='<span class="hint">sin datos</span>';
+  const dual=(ult,prom,d,suf)=>{
+    if(ult==null && prom==null) return SD;
+    const u = ult!=null? v(ult,d)+suf : SD;
+    if(prom!=null && ult!=null && Math.abs(prom-ult)>=(d?0.005:0.5)) return `${u} <small class="hint">· prom ${v(prom,d)}${suf}</small>`;
+    if(prom!=null && ult==null) return `${v(prom,d)}${suf} <small class="hint">(prom)</small>`;
+    return u;
+  };
+  const colHint=(st)=>st==='v'?'good':(st==='r'?'bad':(st==='o'?'warn':''));
+  const vd=(x,d,suf)=>x==null?SD:v(x,d)+suf;  // valor o "sin datos"
+  // columna MEDIDO (valores promediados del rango) — TODOS los parámetros siempre
+  const turbTxt = a.turb==null? SD : v(a.turb,1)+" NTU";
+  const medidoCol=`
+    <div class="mrow"><span class="k">pH</span><span class="val ${colHint(e.estados.ph)}">${vd(a.ph,2,"")}</span></div>
+    <div class="mrow"><span class="k">Cloro libre</span><span class="val ${colHint(e.estados.cl_libre)}">${vd(a.cl_libre,2," ppm")}</span></div>
+    <div class="mrow"><span class="k">Cloro comb.</span><span class="val ${colHint(e.estados.cl_comb)}">${vd(a.cl_comb,2," ppm")}</span></div>
+    <div class="mrow"><span class="k">Temperatura</span><span class="val">${vd(a.temp,1," °C")}</span></div>
+    <div class="mrow"><span class="k">ORP</span><span class="val ${colHint(e.estados.orp)}">${vd(a.orp,0," mV")}</span></div>
+    <div class="mrow"><span class="k">Turbidez</span><span class="val ${colHint(e.estados.turb)}">${turbTxt}</span></div>
+    <div class="mrow"><span class="k">Alcalinidad</span><span class="val ${colHint(e.estados.alc)}">${dual(a.alc_ult,a.alc_prom,0," ppm")}</span></div>
+    <div class="mrow"><span class="k">Dureza</span><span class="val ${colHint(e.estados.dur)}">${dual(a.dur_ult,a.dur_prom,0," ppm")}</span></div>
+    <div class="mrow"><span class="k">ISL</span><span class="val ${colHint(e.estados.isl)}">${dual(a.isl_ult,a.isl_prom,2,"")}</span></div>
+    ${e.pool.sede==="Girardot"?`<div class="mrow"><span class="k">Ác. cianúrico</span><span class="val ${colHint(e.estados.cya)}">${vd(a.acidoc,0," ppm")}</span></div>`:""}`;
+  // columna PROYECTADO pH/cloro
+  let projCol="";
+  if(SHOW_PROJ){
+    const pm=e.phModel;
+    const phProyTxt = pm? v(pm.ph_proy_final,2) : v(e.ph_proy,2);
+    const phRealTxt = (pm&&pm.ph_real_prom!=null)? v(pm.ph_real_prom,2) : (e.ph_real_prom!=null? v(e.ph_real_prom,2):"—");
+    const diff = pm? pm.diff : e.ph_diff;
+    const diffTxt = diff==null? "—" : (diff>0?"+":"")+v(diff,2);
+    const diffCls = diff==null? "" : (Math.abs(diff)<=0.2?"v":(Math.abs(diff)<=0.5?"o":"r"));
+    // serie cronológica de eventos (compacta)
+    let serieHTML="";
+    if(pm && pm.serie && pm.serie.length){
+      serieHTML=`<div class="note" style="margin-top:6px;font-size:10px;line-height:1.5"><b>Cronología pH/AT:</b><br>`+
+        pm.serie.map(s=>`${fmtFecha(s.fecha)} · ${s.evento} → pH ${v(s.ph,2)} · AT ${v(s.at,0)} ppm`).join("<br>")+`</div>`;
+    }
+    projCol=`<div class="colwrap proj">
+      <div class="colh proj">Proyectado</div>
+      ${mr("Cloro aportado/día",v(e.cl_aportado_dia||0,3),""," ppm/día")}
+      ${mr("pH proy. final",phProyTxt,"")}
+      ${mr("pH real prom.",phRealTxt,"")}
+      ${mr("Δ pH (proy − real)",diffTxt,diffCls)}
+      ${pm?mr("AT proy. final",v(pm.at_proy_final,0),""," ppm"):""}
+      ${mr("Cloro proy.",v(e.cl_proy,2),""," ppm")}
+      ${serieHTML}
+      <div class="note" style="margin-top:4px;font-size:10px">Cloro aportado/día = (g HipocloritoCa×0,68 + g HipocloritoNa×0,15)/V ÷ días del rango. pH proy.: modelo cronológico evento a evento; cada medición real de AT corrige el modelo solo hacia adelante.</div>
+    </div>`;
+  }
+  const colTitle = multi ? `Promedio (${e.nMed} mediciones)` : `Medido`;
+  const colsHTML = SHOW_PROJ
+    ? `<div class="cols"><div class="colwrap"><div class="colh">${colTitle}${fueraRango?" (fuera del rango)":""}</div>${medidoCol}</div>${projCol}</div>`
+    : `<div class="cols single"><div class="colwrap"><div class="colh">${colTitle}${fueraRango?" (último, fuera del rango)":""}</div>${medidoCol}</div></div>`;
+
+  // bloque proyección AT/Dureza
+  const atTxt = e.at_proy!=null? v(e.at_proy)+" ppm" : (e.at_proy_msg||"información no suficiente");
+  const durTxt= e.dur_proy!=null? v(e.dur_proy)+" ppm" : (e.dur_proy_msg||"información no suficiente");
+  const proj=`<div class="proj-block"><div class="t">Proyección (rango filtrado)</div>
+      <div class="mrow"><span class="k">Alcalinidad proy.</span><span class="val">${atTxt}</span></div>
+      <div class="mrow"><span class="k">Dureza proy.</span><span class="val">${durTxt}</span></div>
+      <div class="mrow"><span class="k">Alc. objetivo (dureza)</span><span class="val">${e.alcObj[0]}–${e.alcObj[1]} ppm</span></div>
+    </div>`;
+
+  // dosis
+  const r=e.rec, ch=[];
+  if(r.bisulfato_g) ch.push(`<span class="d act">Bisulfato ${v(r.bisulfato_g/1000,2)} kg</span>`);
+  if(r.bicarbonato_g) ch.push(`<span class="d act">Bicarbonato ${v(r.bicarbonato_g/1000,2)} kg</span>`);
+  if(r.pulsar_kg) ch.push(`<span class="d act">Hipoclorito Ca ${v(r.pulsar_kg,2)} kg</span>`);
+  if(r.naocl_g) ch.push(`<span class="d act">o Hipoclorito Na ${v(r.naocl_g/1000,2)} kg</span>`);
+  if(r.cleanblue_ml) ch.push(`<span class="d act">Clean Blue ${v(r.cleanblue_ml,0)} ml</span>`);
+  if(!ch.length) ch.push(`<span class="d">Sin corrección requerida</span>`);
+  const dose=`<div class="dose"><div class="t">Dosis recomendada</div>${ch.join("")}</div>`;
+
+  // etiqueta IRAPI
+  const irLbl = e.irapi? `<span class="tag ${e.semaforo}">${e.irapi.txt}${e.irapi.pct!=null?` · IRAPI ${e.irapi.pct}%`:""}</span>` : "";
+  const periodo = multi && e.fMin && e.fMax ? `${fmtFecha(e.fMin)} – ${fmtFecha(e.fMax)}` : fmtFecha(m.fecha);
+
+  return `<div class="card ${e.semaforo}">
+    <div class="ch"><span class="nm">${e.pool.piscina}</span><span class="dot ${e.semaforo}"></span></div>
+    <div class="cb">
+      <div class="note" style="margin:0 0 7px;display:flex;justify-content:space-between;align-items:center;gap:6px"><span>${periodo} · ${e.pool.tipo} · ${v(e.V,2)} m³</span>${irLbl}</div>
+      ${colsHTML}
+      ${proj}${dose}
+    </div></div>`;
+}
+
+function renderIndicadores(f){
+  const I=indicadores(f);
+  const cont=document.getElementById("indicadoresPanel");
+  const tagH=(st,txt)=>`<span class="tag ${st==='ideal'?'ideal':(st==='cumple'?'cumple':(st==='revisar'?'revisar':'nd'))}">${txt}</span>`;
+  // tabla consumo mensual
+  const cm=I.cm;
+  const prodLbl={bisulfato:"Bisulfato",bicarbonato:"Bicarbonato",pulsar:"Hipoclorito de calcio",hipoclorito_sodio:"Hipoclorito de sodio"};
+  let consTbl="";
+  if(cm.keys.length){
+    consTbl=`<div class="tablewrap" style="margin-top:8px"><table><thead><tr><th>Producto (kg/mes)</th>${cm.keys.map(k=>`<th>${mesNombre(k)}</th>`).join("")}<th>Promedio</th><th>Indicador</th></tr></thead><tbody>`;
+    cm.prods.forEach(p=>{
+      let cells="",prev=null,worst=false;
+      cm.keys.forEach(k=>{ const val=cm.meses[k][p]; let cls=""; if(prev!=null){ if(val>prev+1e-6){cls="style='color:var(--rojo);font-weight:800'";worst=true;} else cls="style='color:var(--verde);font-weight:700'"; } cells+=`<td ${cls}>${val>0?v(val,1):"—"}</td>`; prev=val; });
+      const stat = worst? "revisar":"cumple";
+      consTbl+=`<tr><td><b>${prodLbl[p]}</b></td>${cells}<td>${v(cm.prom[p],1)}</td><td>${worst?tagH('revisar','REQUIERE REVISIÓN'):tagH('cumple','Cumple')}</td></tr>`;
+    });
+    consTbl+=`</tbody></table></div><div class="note">Verde = consumo igual o menor al mes anterior (cumple). Rojo = consumo mayor → REQUIERE REVISIÓN. El promedio es sobre los meses con registro.</div>`;
+  } else consTbl=`<div class="note">Aún no hay suficientes movimientos por mes para el indicador de consumo.</div>`;
+
+  cont.innerHTML=`<h2>Indicadores de desempeño <span class="small">acumulativos · independientes del filtro salvo el cloro combinado</span></h2>
+    <div class="kpis" style="margin-bottom:6px">
+      <div class="kpi ${I.islStat==='revisar'?'r':(I.islStat==='nd'?'':'g')}"><div class="v ${I.islStat==='revisar'?'r':(I.islStat==='nd'?'':'g')}">${I.islProm!=null?v(I.islProm,2):"—"}</div><div class="l">ISL promedio</div><div style="margin-top:6px">${tagH(I.islStat,I.islTxt)}</div></div>
+      <div class="kpi ${I.durStat==='revisar'?'r':(I.durStat==='nd'?'':'g')}"><div class="v">${I.durVals.length?v(I.durOk/I.durVals.length*100,0)+"%":"—"}</div><div class="l">Dureza en norma</div><div style="margin-top:6px">${tagH(I.durStat==='cumple'?'cumple':I.durStat,I.durTxt)}</div></div>
+      <div class="kpi ${I.ccStat==='revisar'?'r':(I.ccStat==='nd'?'':'g')}"><div class="v ${I.ccStat==='revisar'?'r':(I.ccStat==='nd'?'':'g')}">${I.ccProm!=null?v(I.ccProm,2):"—"}</div><div class="l">Cloro comb. prom. (filtro)</div><div style="margin-top:6px">${tagH(I.ccStat==='cumple'?'cumple':I.ccStat,I.ccTxt)}</div></div>
+    </div>
+    ${consTbl}`;
+}
+
+function renderComp(){
+  const f=getFilt();
+  const cont=document.getElementById("comp");
+  const pools=POOLS.filter(p=>poolPassFilter(p,f));
+  const rows=pools.map(p=>evalPool(p,f)).filter(e=>e.med);
+  if(!rows.length){cont.innerHTML=emptyMsg("No hay mediciones para el filtro seleccionado.");return;}
+  let html=`<div class="tablewrap"><table><thead><tr>
+    <th>Sede</th><th>Piscina</th><th>Vol m³</th><th>Fecha AT/Dureza</th>
+    <th>AT medida (rango)</th><th>Vol. purga retrolavado (m³)</th><th>ΔAT bisulfato</th><th>ΔAT retrolavado</th><th>AT proyectada</th>
+    <th>Dureza medida (rango)</th><th>Dureza proy.</th></tr></thead><tbody>`;
+  rows.forEach(e=>{
+    const pk=poolKey(e.pool.sede,e.pool.piscina);
+    const atTxt = e.at_proy!=null? v(e.at_proy,1) : `<span style="color:var(--rojo)">${e.at_proy_msg||"falta dato"}</span>`;
+    const durTxt= e.dur_proy!=null? v(e.dur_proy,0) : `<span style="color:var(--rojo)">${e.dur_proy_msg||"falta dato"}</span>`;
+    const fechaBase = e.atBaseFecha||e.durBaseFecha;
+    html+=`<tr><td>${e.pool.sede}</td><td>${e.pool.piscina}</td><td>${v(e.V,2)}</td><td>${fechaBase?fmtFecha(fechaBase):"<span class='hint'>sin datos</span>"}</td>
+      <td>${e.atBase!=null?v(e.atBase,0):"<span class='hint'>sin datos</span>"}</td>
+      <td><input class="retro-input" type="number" min="0" step="0.1" value="${RETRO[pk]!=null?RETRO[pk]:''}" placeholder="—" onchange="setRetro('${pk.replace(/'/g,"\\'")}',this.value)"></td>
+      <td>${e.dAT_bis!=null?v(e.dAT_bis,1):"—"}</td>
+      <td>${e.dAT_ret!=null&&e.dAT_ret>0?v(e.dAT_ret,1):"—"}</td>
+      <td><b>${atTxt}</b></td>
+      <td>${e.durBase!=null?v(e.durBase,0):"<span class='hint'>sin datos</span>"}</td><td>${durTxt}</td></tr>`;
+  });
+  html+=`</tbody></table></div>
+    <div class="note"><b>AT proyectada = AT medida − ΔAT bisulfato − ΔAT retrolavado.</b> La <b>AT y la dureza medidas</b> son la última medición con dato <b>dentro del rango filtrado</b>. El bisulfato (para AT) y el cloro de calcio (para dureza) corresponden solo a los consumos realizados <b>después</b> de esa fecha de medición y hasta la fecha final del filtro. ΔAT bisulfato = (416,5 × kg bisulfato) ÷ Volumen. ΔAT retrolavado = (AT vaso − 25) × (Volumen purga ÷ Volumen). Si no hay bisulfato ni retrolavado posteriores, la proyección iguala la última medición del rango.</div>`;
+  cont.innerHTML=html;
+}
+function setRetro(pk,val){ const n=parseFloat((val||"").toString().replace(",",".")); if(isNaN(n)||n<=0) delete RETRO[pk]; else RETRO[pk]=n; renderTablero(); renderComp(); }
+
+function renderConsumo(){
+  const f=getFilt();
+  const cont=document.getElementById("consumo");
+  const {prods,tot,porSede,dias,movs}=consumoRango(f);
+  if(!movs.length){cont.innerHTML=emptyMsg("No hay salidas de insumos en el rango filtrado.");return;}
+  // clasificación de días
+  const total=dias.pico+dias.valle+dias.rampa;
+  let domLbl="—"; if(total){ const mx=Math.max(dias.pico,dias.valle,dias.rampa); domLbl= mx===dias.pico?"PICO":(mx===dias.valle?"VALLE":"RAMPA"); }
+  let pills=`<span class="daypill pico">Pico (sáb–dom): ${dias.pico} d</span><span class="daypill valle">Valle (lun–mié): ${dias.valle} d</span><span class="daypill rampa">Rampa (jue–vie): ${dias.rampa} d</span>`;
+
+  // proyección a fin de mes (solo si el rango cae en un mismo mes)
+  let projHTML="";
+  const mismoMes = f.desde&&f.hasta&&mesKey(f.desde)===mesKey(f.hasta);
+  if(mismoMes){
+    // volumen que corresponde al filtro activo (piscina / sede / todas)
+    const Vfiltro = volumenFiltro(f);
+    // ritmo diario CALCULADO SOBRE EL RANGO FILTRADO (respeta sede y piscina)
+    const diasRango=Math.max(1,Math.round((f.hasta-f.desde)/86400000)+1);
+    const finMes=new Date(f.hasta.getFullYear(),f.hasta.getMonth()+1,0);
+    const diasRestantes=Math.max(0,Math.round((finMes-f.hasta)/86400000));
+    const ritmo={}; prods.forEach(p=>{ ritmo[p[0]]=tot[p[0]]/diasRango; });
+    // factores de conversión gramos→unidades a corregir (ppm), por producto
+    // pulsar (hipoclorito de calcio): (g*0,68)/V ; hipoclorito de sodio: (g*0,15)/V
+    // bisulfato: (g*0,1)/(3,845*V) ; bicarbonato: g/(1,675*V)
+    const corrFactor={
+      pulsar:        (g)=> Vfiltro>0? (g*0.68)/Vfiltro : null,
+      hipoclorito_sodio:(g)=> Vfiltro>0? (g*0.15)/Vfiltro : null,
+      bisulfato:     (g)=> Vfiltro>0? (g*0.1)/(3.845*Vfiltro) : null,
+      bicarbonato:   (g)=> Vfiltro>0? g/(1.675*Vfiltro) : null,
+      floculante:    ()=> null
+    };
+    const ambito = f.pisc? `piscina ${f.pisc} (${f.sede})` : (f.sede? `sede ${f.sede}` : "todas las sedes");
+    projHTML=`<div class="panel"><h2>Proyección a fin de mes <span class="small">ritmo diario del rango filtrado · ${ambito} · vol ${v(Vfiltro,0)} m³ · faltan ${diasRestantes} días hasta ${fmtFecha(finMes)}</span></h2>
+      <div class="tablewrap"><table><thead><tr><th>Producto</th><th>Consumo rango</th><th>Ritmo diario (rango)</th><th>Proyección consumo restante</th><th>Estimado total mes</th><th>Proyección unidades a corregir</th></tr></thead><tbody>`;
+    prods.forEach(p=>{
+      const resto=ritmo[p[0]]*diasRestantes;
+      const estTotal=tot[p[0]]+resto;
+      // gramos consumidos estimados al total del mes (kg→g; floculante en L no aplica)
+      const gramos = estTotal*1000;
+      const corr = corrFactor[p[0]] ? corrFactor[p[0]](gramos) : null;
+      const corrTxt = (corr==null) ? "—" : v(corr,2)+" ppm";
+      projHTML+=`<tr><td><b>${p[1]}</b></td><td>${v(tot[p[0]],2)}</td><td>${v(ritmo[p[0]],2)}</td><td>${v(resto,2)}</td><td><b>${v(estTotal,2)}</b></td><td>${corrTxt}</td></tr>`;
+    });
+    projHTML+=`</tbody></table></div><div class="note">El <b>ritmo diario</b> se calcula con el consumo del propio rango filtrado dividido entre sus días (${diasRango} d), según ${ambito}. La <b>proyección de unidades a corregir</b> convierte el estimado total del mes a ppm con el volumen del filtro (${v(Vfiltro,0)} m³): Hipoclorito Ca = (g×0,68)/V · Hipoclorito Na = (g×0,15)/V · Bisulfato = (g×0,1)/(3,845×V) · Bicarbonato = g/(1,675×V).</div></div>`;
+  } else {
+    projHTML=`<div class="infobox">El rango filtrado abarca meses distintos (o falta una fecha límite). No se calcula la proyección a fin de mes para evitar información no relevante.</div>`;
+  }
+
+  let html=`<div class="panel"><h2>Periodo filtrado</h2>
+    <div style="margin-bottom:8px">${pills}</div>
+    <div class="note">El periodo es predominantemente de días <b>${domLbl}</b>. Recuerda: en días pico la demanda de cloro sube; en valle se hacen los tratamientos en bloque.</div></div>`;
+  const ambitoTot = f.pisc? `piscina ${f.pisc} · ${f.sede}` : (f.sede? `sede ${f.sede}` : "todas las sedes");
+  html+=`<div class="panel"><h2>Consumo total por producto <span class="small">en el rango filtrado · ${ambitoTot}</span></h2>
+    <div class="kpis">${prods.map(p=>`<div class="kpi"><div class="v">${v(tot[p[0]],1)}</div><div class="l">${p[1]}</div></div>`).join("")}</div></div>`;
+  // por sede
+  const sedes=Object.keys(porSede);
+  if(sedes.length){
+    html+=`<div class="panel"><h2>Detalle por sede</h2><div class="tablewrap"><table><thead><tr><th>Sede</th>${prods.map(p=>`<th>${p[1]}</th>`).join("")}</tr></thead><tbody>`;
+    SEDE_ORDER.concat(sedes.filter(s=>!SEDE_ORDER.includes(s))).filter((s,i,a)=>a.indexOf(s)===i).forEach(s=>{ if(!porSede[s])return; html+=`<tr><td><b>${s}</b></td>${prods.map(p=>`<td>${porSede[s][p[0]]?v(porSede[s][p[0]],2):"—"}</td>`).join("")}</tr>`; });
+    html+=`<tr class="totalrow"><td>TOTAL</td>${prods.map(p=>`<td>${v(tot[p[0]],2)}</td>`).join("")}</tr></tbody></table></div></div>`;
+  }
+  html+=projHTML;
+  cont.innerHTML=html;
+}
+
+function renderCal(){
+  const f=getFilt();
+  const cont=document.getElementById("cal");
+  const dias=[["Lunes","valle"],["Martes","valle"],["Miércoles","valle"],["Jueves","rampa"],["Viernes","rampa"],["Sábado","pico"],["Domingo","pico"]];
+  const desc={valle:"Tratamiento en bloque: alcalinidad y turbidez con retrolavado previo. Aplicar bicarbonato y Clean Blue.",rampa:"Preparación para el fin de semana. Ajustar pH y reservar cloro.",pico:"Mayor afluencia: el pH sube más y la demanda de cloro aumenta. Reforzar dosificación."};
+  let html=`<div class="cal">`;
+  dias.forEach(([d,c])=>{ html+=`<div class="d ${c}"><div class="dn">${d}</div><span class="lbl">${c.toUpperCase()}</span><div style="margin-top:6px;color:var(--muted)">${desc[c]}</div></div>`; });
+  html+=`</div>`;
+
+  // ---- Demanda esperada (corregida) ----
+  // demanda diaria promedio de cloro (ppm/día) a partir de salidas de hipoclorito (Ca + Na)
+  html+=`<div class="panel" style="margin-top:16px"><h2>Demanda esperada de cloro <span class="small">promedio diario calculado de las salidas de insumos</span></h2>
+    <div class="row" style="margin-bottom:10px">
+      <div class="fld" style="max-width:260px"><label>Demanda manual (ppm/día) — opcional</label><input type="number" step="0.1" id="demManual" value="${DEMANDA_MANUAL!=null?DEMANDA_MANUAL:''}" placeholder="Dejar vacío = usar datos" onchange="DEMANDA_MANUAL=this.value===''?null:parseFloat(this.value.replace(',','.'));renderCal()"></div>
+    </div>`;
+  const {mn,mx}=dataBounds();
+  const diasTot=mn&&mx?Math.max(1,Math.round((mx-mn)/86400000)+1):1;
+  html+=`<div class="tablewrap"><table><thead><tr><th>Sede</th><th>Piscina</th><th>Vol m³</th><th>Cl ideal</th><th>Demanda esperada (ppm/día)</th><th>Dosis pico fin de semana</th></tr></thead><tbody>`;
+  POOLS.filter(p=>poolPassFilter(p,f)).forEach(p=>{
+    const ideal=p.tipo==="Estricta"?P.cl_ideal_estricta:P.cl_ideal_normal;
+    // kg de cloro de calcio aplicados a este vaso en todo el dataset
+    const kgCa=MOVS.filter(m=>m.pool===p&&m.prod==="pulsar"&&m.tipo==="SALIDA"&&m.cant!=null).reduce((a,b)=>a+b.cant,0);
+    const kgNa=MOVS.filter(m=>m.pool===p&&m.prod==="hipoclorito_sodio"&&m.tipo==="SALIDA"&&m.cant!=null).reduce((a,b)=>a+b.cant,0);
+    const ppmTot=(kgCa*P.pureza*1000+kgNa*P.conc_naoh*1000)/p.vol;
+    let demanda = DEMANDA_MANUAL!=null? DEMANDA_MANUAL : (ppmTot/diasTot);
+    const dosisPicoCa=(ideal*p.vol)/(P.pureza*1000);
+    html+=`<tr><td>${p.sede}</td><td>${p.piscina}</td><td>${v(p.vol,1)}</td><td>${ideal} ppm</td><td>${demanda>0?v(demanda,2):"<small class='hint'>sin datos</small>"}</td><td>${v(dosisPicoCa,2)} kg Ca</td></tr>`;
+  });
+  html+=`</tbody></table></div><div class="note">Demanda esperada = consumo total de cloro (kg→ppm) ÷ días del conjunto de datos. Si ingresas una demanda manual, se usa esa para todos los vasos. La dosis de pico es el cloro de calcio para alcanzar el ideal en una jornada.</div></div>`;
+
+  // ---- Hipoclorito de sodio: necesidad y recomendación de producto ----
+  const sedesNa=new Set(); MOVS.filter(m=>m.prod==="hipoclorito_sodio"&&m.tipo==="SALIDA").forEach(m=>{ if(m.pool) sedesNa.add(m.pool.sede); else if(m.sede) sedesNa.add(m.sede); });
+  html+=`<div class="panel" style="margin-top:16px"><h2>Recomendación de cloración <span class="small">sedes con hipoclorito de sodio en inventario</span></h2>`;
+  if(!sedesNa.size){
+    html+=`<div class="note">No se detectó consumo de hipoclorito de sodio en los datos cargados. Esta recomendación aparece cuando una sede registra salidas de ese producto.</div>`;
+  } else {
+    html+=`<div class="infobox">Para los vasos de estas sedes puedes dosificar <b>hipoclorito de sodio</b> con la fórmula <b>((ppm requerido × Volumen) ÷ 0,15)</b> (concentración 15%) o <b>hipoclorito de calcio al 68%</b>. La elección depende de la dureza: si la dureza está <b>baja</b> conviene el de calcio (sube dureza); si la dureza está <b>alta</b> (&gt; ideal) conviene el de sodio (mantiene la dureza y facilita su remoción por retrolavados).</div>`;
+    html+=`<div class="tablewrap"><table><thead><tr><th>Sede</th><th>Piscina</th><th>Vol m³</th><th>Dureza medida</th><th>Cl requerido</th><th>Dosis NaOCl (15%)</th><th>Dosis Ca(OCl)₂ (68%)</th><th>Recomendación</th></tr></thead><tbody>`;
+    POOLS.filter(p=>sedesNa.has(p.sede)&&poolPassFilter(p,f)).forEach(p=>{
+      const e=evalPool(p,f);
+      const ideal=p.tipo==="Estricta"?P.cl_ideal_estricta:P.cl_ideal_normal;
+      const dur=e.durBase;   // última dureza medida dentro del rango filtrado (mismo criterio que Medido vs Proyectado)
+      const dosisNa=((ideal*p.vol)/P.conc_naoh)/1000; // kg
+      const dosisCa=(ideal*p.vol)/(P.pureza*1000); // kg
+      let recProd,recCls;
+      if(dur==null){ recProd="Sin dato de dureza"; recCls="nd"; }
+      else if(dur > rango(p.tipo).dur_ideal){ recProd="Hipoclorito de SODIO (dureza alta)"; recCls="o"; }
+      else if(dur < 250){ recProd="Hipoclorito de CALCIO (dureza baja)"; recCls="v"; }
+      else { recProd="Cualquiera (dureza en rango)"; recCls="y"; }
+      html+=`<tr><td>${p.sede}</td><td>${p.piscina}</td><td>${v(p.vol,1)}</td><td>${dur!=null?v(dur,0)+" ppm":"<span class='hint'>sin datos</span>"}</td><td>${ideal} ppm</td><td>${v(dosisNa,2)} kg</td><td>${v(dosisCa,2)} kg</td><td><span class="tag ${recCls}">${recProd}</span></td></tr>`;
+    });
+    html+=`</tbody></table></div></div>`;
+  }
+  cont.innerHTML=html;
+}
+
+function renderDiag(){
+  const cont=document.getElementById("diag");
+  let html=`<div class="panel"><h2>Fuentes detectadas</h2>`;
+  html+=`<div class="diag-grp"><h3>Mediciones del piscinero</h3>`;
+  html+= DIAG.med? `<span class="chip ok">${DIAG.med.n} filas leídas</span> <span class="chip">${DIAG.med.headers.length} columnas</span> <span class="chip">${MED.length} registros válidos</span>`:`<span class="chip bad">No cargada</span>`;
+  html+=`</div>`;
+  html+=`<div class="diag-grp"><h3>Salidas de insumos</h3>`;
+  html+= DIAG.ins? `<span class="chip ok">${DIAG.ins.n} filas (${DIAG.ins.tipo==="aseos"?"ASEOS La Perfección":"OfficeTrack"})</span> <span class="chip">${MOVS.length} movimientos</span>`:`<span class="chip bad">No cargada</span>`;
+  html+=`</div>`;
+  html+=`<div class="diag-grp"><h3>Movimientos válidos (productos rastreados, solo SALIDA)</h3>`;
+  const cnt={pulsar:0,bisulfato:0,bicarbonato:0,floculante:0,hipoclorito_sodio:0};
+  MOVS.forEach(m=>{if(m.tipo==="SALIDA")cnt[m.prod]++;});
+  const lbl={pulsar:"Hipoclorito Ca",bisulfato:"Bisulfato",bicarbonato:"Bicarbonato",floculante:"Clean Blue",hipoclorito_sodio:"Hipoclorito Na"};
+  html+=Object.entries(cnt).map(([k,n])=>`<span class="chip ${n?'ok':''}">${lbl[k]}: ${n}</span>`).join("");
+  html+=`</div>`;
+  if(DIAG.unmapped_prod.size){
+    html+=`<div class="diag-grp"><h3>Productos NO rastreados (ignorados)</h3>`;
+    html+=[...DIAG.unmapped_prod].map(p=>`<span class="chip">${p}</span>`).join("");
+    html+=`<div class="note">No son de tratamiento o no coinciden con los 5 productos.</div></div>`;
+  }
+  if(DIAG.unmapped_pool.size){
+    html+=`<div class="diag-grp"><h3>Piscinas sin emparejar</h3>`;
+    html+=[...DIAG.unmapped_pool].slice(0,40).map(p=>`<span class="chip bad">${p}</span>`).join("");
+    html+=`<div class="note">No coinciden con la lista oficial. Sus movimientos cuentan para el consumo de la sede, pero no para la proyección por vaso.</div></div>`;
+  }
+  html+=`</div>`;
+  cont.innerHTML=html;
+}
+
+function renderParam(){
+  const cont=document.getElementById("param");
+  const flds=[
+    ["at_rep","AT agua reposición (ppm)"],["dur_rep","Dureza agua reposición (ppm)"],
+    ["ph_obj","pH objetivo"],["cl_ideal_estricta","Cl ideal estricta (ppm)"],["cl_ideal_normal","Cl ideal normal (ppm)"],
+    ["k_at_bisulfato","Const. AT por bisulfato (416,5)"],["k_bicarbonato","Const. bicarbonato (1,675)"],
+    ["k_ph_bisulfato","Const. pH bisulfato"],["pureza","Pureza Hipoclorito Ca (0,68)"],["conc_naoh","Conc. Hipoclorito Na (0,15)"],
+    ["dur_por_cl","Dureza por ppm cloro"],["cleanblue_por_m3","Clean Blue ml/m³"],["corte_dia","Día de corte pedido"]
+  ];
+  cont.innerHTML=`<div class="row">${flds.map(f=>`<div class="fld" style="min-width:170px"><label>${f[1]}</label><input type="text" value="${P[f[0]]}" onchange="P['${f[0]}']=parseFloat(this.value.replace(',','.'))||P['${f[0]}'];renderAll()"></div>`).join("")}</div>
+    <div class="note">Cambia un valor y todo se recalcula al instante. Las constantes químicas no deberían modificarse salvo recalibración.</div>`;
+}
+
+function renderAll(){
+  if(!MED.length && !MOVS.length){return;}
+  document.getElementById("app").style.display="block";
+  syncFiltros();
+  renderTablero(); renderComp(); renderConsumo(); renderCal(); renderDiag(); renderParam();
+}
+
+/* ===================== TABS ===================== */
+document.querySelectorAll(".tab").forEach(t=>t.onclick=()=>{
+  document.querySelectorAll(".tab").forEach(x=>x.classList.remove("active"));
+  document.querySelectorAll(".view").forEach(x=>x.classList.remove("active"));
+  t.classList.add("active"); document.getElementById("v-"+t.dataset.v).classList.add("active");
+});
+
+/* ===================== CARGA: ARCHIVOS ===================== */
+const drop=document.getElementById("drop"), fileInput=document.getElementById("file");
+drop.onclick=()=>fileInput.click();
+drop.ondragover=e=>{e.preventDefault();drop.classList.add("over");};
+drop.ondragleave=()=>drop.classList.remove("over");
+drop.ondrop=e=>{e.preventDefault();drop.classList.remove("over");handleFiles(e.dataTransfer.files);};
+fileInput.onchange=e=>handleFiles(e.target.files);
+
+async function handleFiles(files){
+  let okMsg=[];
+  for(const f of files){
+    try{
+      let rows;
+      if(f.name.toLowerCase().endsWith(".xlsx")){ rows=await readXlsx(f); }
+      else { const txt=await f.text(); rows=parseCSV(txt); }
+      const {headers,data}=toObjects(rows);
+      const tipo=detectTipo(headers);
+      ingest(tipo,headers,data);
+      okMsg.push(`${f.name}: ${tipo==="med"?"mediciones":tipo} (${data.length} filas)`);
+    }catch(err){ okMsg.push(`${f.name}: error (${err.message})`); }
+  }
+  setStatus("Cargado · "+okMsg.join(" · "),"ok");
+  renderAll();
+}
+function ingest(tipo,headers,data){
+  if(tipo==="med"){ MED=parseMediciones(headers,data); }
+  else if(tipo==="aseos"||tipo==="officetrack"){ DIAG.unmapped_prod=new Set(); MOVS=parseInsumos(tipo,headers,data); }
+  else { setStatus("No reconocí el tipo de archivo por sus encabezados.","err"); }
+}
+async function readXlsx(f){
+  if(!window.XLSX){ await loadScript("https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"); }
+  const buf=await f.arrayBuffer(); const wb=XLSX.read(buf,{type:"array"});
+  const ws=wb.Sheets[wb.SheetNames[0]];
+  const arr=XLSX.utils.sheet_to_json(ws,{header:1,raw:false,defval:""});
+  return arr.map(r=>r.map(c=>c==null?"":c.toString()));
+}
+function loadScript(src){return new Promise((res,rej)=>{const s=document.createElement("script");s.src=src;s.onload=res;s.onerror=()=>rej(new Error("No se pudo cargar lector xlsx (requiere internet)"));document.head.appendChild(s);});}
+
+/* ===================== CARGA: ENLACES ===================== */
+function toCSVurl(u){
+  u=u.trim(); if(!u) return "";
+  if(u.includes("output=csv")) return u;
+  let gid=(u.match(/[?&#]gid=(\d+)/)||[])[1];
+  if(u.includes("/pubhtml")){ let b=u.split("/pubhtml")[0]; return b+"/pub?"+(gid?("gid="+gid+"&single=true&"):"")+"output=csv"; }
+  if(u.includes("/pub?")){ return u + (u.includes("output=")?"":"&output=csv"); }
+  let m=u.match(/\/spreadsheets\/d\/([^\/]+)/);
+  if(m){ return `https://docs.google.com/spreadsheets/d/${m[1]}/export?format=csv${gid?("&gid="+gid):""}`; }
+  return u;
+}
+async function fetchCSV(u){
+  const url=toCSVurl(u)+(toCSVurl(u).includes("?")?"&":"?")+"_t="+Date.now();
+  const res=await fetch(url,{cache:"no-store"});
+  if(!res.ok) throw new Error("HTTP "+res.status);
+  return parseCSV(await res.text());
+}
+async function connectLinks(){
+  const lm=document.getElementById("linkMed").value.trim();
+  const li=document.getElementById("linkIns").value.trim();
+  lastLinks={med:lm,ins:li};
+  if(!lm&&!li){ setStatus("Pega al menos un enlace, o carga archivos.","info"); return; }
+  setStatus("Conectando…","info");
+  let msgs=[];
+  try{
+    if(lm){ const {headers,data}=toObjects(await fetchCSV(lm)); const t=detectTipo(headers); ingest(t==="desconocido"?"med":t,headers,data); msgs.push(`mediciones ✓ (${MED.length} registros)`); }
+  }catch(e){ msgs.push("mediciones ✗ ("+e.message+")"); }
+  try{
+    if(li){ const {headers,data}=toObjects(await fetchCSV(li)); const t=detectTipo(headers); ingest(t,headers,data); msgs.push("insumos ✓ ("+t+", "+MOVS.length+" mov.)"); }
+  }catch(e){ msgs.push("insumos ✗ ("+e.message+")"); }
+  const bad=msgs.some(m=>m.includes("✗"));
+  setStatus((bad?"⚠ ":"✓ ")+msgs.join(" · ")+(bad?'<br><small>Si ves error de red abriendo el archivo localmente, publica la hoja y usa la app desde GitHub Pages (CORS bloquea archivos locales).</small>':""), bad?"err":"ok");
+  renderAll();
+}
+function reloadNow(){ if(lastLinks.med||lastLinks.ins){ connectLinks(); } }
+function setAuto(){ const s=+document.getElementById("auto").value; if(autoTimer)clearInterval(autoTimer); if(s>0){autoTimer=setInterval(reloadNow,s*1000);} }
+
+/* ===================== DEMO ===================== */
+const DEMO_INS=`IDMOVI\tFECHA\tMOVIMIENTO\tN PRODUCTO\tCANTIDAD\tMEDIDA\tSEDE\tNOMBRE\tPRODUCTO\tPISCINA
+a1\t3 may 2026\tSALIDA\tHIPOCLORITO DE SODIO X CÑ\t40\tKG\tCUR\tSIXTA CASTILLO\tQU102024\tOLÍMPICA I
+a2\t3 jun 2026\tSALIDA\tHIPOCLORITO DE SODIO X CÑ\t48\tKG\tCUR\tSIXTA CASTILLO\tQU102024\tOLÍMPICA I
+a3\t5 jun 2026\tSALIDA\tHIPOCLORITO DE SODIO X CÑ\t37,8\tKG\tCUR\tYHON ESCALONA\tQU102024\tOLÍMPICA II
+a4\t3 jun 2026\tSALIDA\tPH MINUS X 25 KG\t32,3\tKG\tCUR\tMARLON MOZO\tPI104023\tOLÍMPICA II
+a5\t8 jun 2026\tSALIDA\tPULSAR BRIQUETA TAMBOR DE 22.68\t4,3\tKG\tCUR\tYHON ESCALONA\tPI104053\tOLÍMPICA I
+a6\t5 jun 2026\tSALIDA\tPULSAR BRIQUETA TAMBOR DE 22.68\t1,5\tKG\tCUR\tSIXTA CASTILLO\tPI104053\tCURSOS
+a7\t3 jun 2026\tSALIDA\tPULSAR BRIQUETA TAMBOR DE 22.68\t0,9\tKG\tCENTRO MAYOR\tHECTOR JAMIOY\tPI104053\tFAMILIAR
+a8\t5 may 2026\tSALIDA\tPH MINUS X 25 KG\t2,2\tKG\tCENTRO MAYOR\tHECTOR JAMIOY\tPI104023\tFAMILIAR
+a9\t5 jun 2026\tSALIDA\tPH MINUS X 25 KG\t1,1\tKG\tCENTRO MAYOR\tHECTOR JAMIOY\tPI104023\tFAMILIAR
+a10\t5 jun 2026\tSALIDA\tBICARBONATO DE SODIO X 25 KG\t10\tKG\tCENTRO MAYOR\tHUBER HERNANDEZ\tPI104007\tSEMIOLIMPICA
+a11\t6 jun 2026\tSALIDA\tPULSAR BRIQUETA TAMBOR DE 22.68\t2\tKG\tCENTRO MAYOR\tYOHNATHAN PIÑA\tPI104053\tRELAJACION
+a12\t10 jun 2026\tSALIDA\tPULSAR BRIQUETA TAMBOR DE 22.68\t2,2\tKG\tSUBA\tHILDER OSORIO\tPI104053\tSEMIOLIMPICA
+a13\t2 may 2026\tSALIDA\tBICARBONATO DE SODIO X 25 KG\t40\tKG\tSUBA\tELVYS MEJIAS\tPI104007\tSEMIOLIMPICA
+a14\t2 jun 2026\tSALIDA\tBICARBONATO DE SODIO X 25 KG\t65\tKG\tSUBA\tELVYS MEJIAS\tPI104007\tSEMIOLIMPICA
+a15\t8 jun 2026\tSALIDA\tPH MINUS X 25 KG\t5\tKG\tSUBA\tHILDER OSORIO\tPI104023\tRECREATIVA
+a16\t5 jun 2026\tSALIDA\tPULSAR BRIQUETA TAMBOR DE 22.68\t0,6\tKG\tCAFAM\tOSVALDO MORALES\tPI104053\tSEMIOLIMPICA
+a17\t11 jun 2026\tSALIDA\tPH MINUS X 25 KG\t3\tKG\tCAFAM\tERIKA MURILLO\tPI104023\tINFANTIL
+a18\t12 jun 2026\tSALIDA\tSUPER BLU LT\t8\tLT\tCAFAM\tOSVALDO MORALES\tPI104082\tSEMIOLIMPICA
+a19\t7 jun 2026\tSALIDA\tPULSAR BRIQUETA TAMBOR DE 22.68\t3\tKG\tCALLE 220\tCARLOS PALENCIA\tPI104053\tSEMIOLIMPICA
+a20\t5 jun 2026\tSALIDA\tPH MINUS X 25 KG\t6\tKG\tCALLE 220\tDANIEL RETAMOZA\tPI104023\tSEMIOLIMPICA
+a21\t7 jun 2026\tSALIDA\tPULSAR BRIQUETA TAMBOR DE 22.68\t3,04\tKG\tCAJICA\tNESTOR HIDALGO\tPI104053\tSEMIOLIMPICA
+a22\t9 jun 2026\tSALIDA\tPULSAR BRIQUETA TAMBOR DE 22.68\t0,04\tKG\tCARRERA60\tEDWIN BELTRAN\tPI104053\tHIDROMASAJE 1
+a23\t10 jun 2026\tSALIDA\tHTH X TAMBOR 45 KL\t1\tKG\tCUR\tANTHONY VEGA\tPI104018\tRECREATIVA
+a24\t9 jun 2026\tSALIDA\tHIPOCLORITO DE SODIO X CÑ\t20\tKG\tSALVAMENTO\tLUIS PEREZ\tQU102024\tSALVAMENTO`;
+
+const DEMO_MED=`Informe de mediciones IPINGENIEROS\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t
+Generado para Resolución 234 de 2026\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t
+SEDE\tELABORADO POR\tPISCINA\tFECHA\tORP\tTURBIDEZ\tHORAALCA\tALCALINIDAD\tDUREZA\tACIDOC\tINDICEL\tCLORO RESIDUAL LIBRE 1\tCLORO TOTAL 1\tCLORO COMBINADO 1\tPH 1\tTEMPERATURA 1\tHORA 1\tCLORO RESIDUAL LIBRE 2\tCLORO TOTAL 2\tCLORO COMBINADO 2\tPH 2\tTEMPERATURA 2\tHORA 2\tCLORO RESIDUAL LIBRE 3\tCLORO TOTAL 3\tCLORO COMBINADO 3\tPH 3\tTEMPERATURA 3\tHORA 3
+CUR\tSIXTA CASTILLO\tOLÍMPICA I\t4 jun 2026\t650\tBaja\t08:30\t95\t310\t\t\t1,8\t2,0\t0,2\t7,4\t27,5\t06:30\t2,2\t2,4\t0,2\t7,5\t28\t10:30\t2,5\t2,7\t0,2\t7,6\t28,5\t14:30
+CUR\tSIXTA CASTILLO\tOLÍMPICA I\t10 jun 2026\t655\tBaja\t08:30\t92\t312\t\t\t1,9\t2,1\t0,2\t7,3\t27,5\t06:30\t2,3\t2,5\t0,2\t7,4\t28\t10:30\t2,6\t2,8\t0,2\t7,5\t28,5\t14:30
+CUR\tSIXTA CASTILLO\tCURSOS\t10 jun 2026\t640\tBaja\t08:40\t88\t300\t\t\t1,5\t1,8\t0,3\t7,5\t27\t06:40\t1,8\t2,1\t0,3\t7,6\t27,5\t10:40\t\t\t\t\t\t
+CENTRO MAYOR\tHECTOR JAMIOY\tFAMILIAR\t10 jun 2026\t620\tMedia\t09:00\t110\t260\t\t\t2,4\t2,6\t0,2\t7,5\t29\t07:00\t2,8\t3,0\t0,2\t7,4\t29,5\t11:00\t3,0\t3,2\t0,2\t7,3\t30\t15:00
+CENTRO MAYOR\tYOHNATHAN PIÑA\tRELAJACION\t10 jun 2026\t710\tBaja\t09:10\t130\t420\t\t\t3,2\t3,5\t0,3\t7,7\t36\t07:10\t3,5\t3,8\t0,3\t7,6\t36,5\t11:10\t\t\t\t\t\t
+SUBA\tHILDER OSORIO\tSEMIOLIMPICA\t4 jun 2026\t600\tAlta\t08:20\t70\t180\t\t\t1,2\t1,6\t0,4\t7,8\t26\t06:20\t1,4\t1,8\t0,4\t7,7\t26,5\t10:20\t\t\t\t\t\t
+SUBA\tHILDER OSORIO\tSEMIOLIMPICA\t11 jun 2026\t605\tAlta\t08:20\t68\t182\t\t\t1,3\t1,7\t0,4\t7,8\t26\t06:20\t1,5\t1,9\t0,4\t7,7\t26,5\t10:20\t\t\t\t\t\t
+CAFAM\tOSVALDO MORALES\tSEMIOLIMPICA\t10 jun 2026\t630\tBaja\t08:50\t100\t340\t\t\t2,0\t2,2\t0,2\t7,3\t28\t06:50\t2,3\t2,5\t0,2\t7,2\t28,5\t10:50\t2,5\t2,7\t0,2\t7,3\t29\t14:50
+Girardot\tNESTOR HIDALGO\tINFANTIL\t10 jun 2026\t600\tMedia\t08:45\t100\t280\t12\t\t2,0\t2,3\t0,3\t7,6\t26\t06:45\t2,4\t2,6\t0,2\t7,5\t26,5\t10:45\t\t\t\t\t\t
+SALVAMENTO\tLUIS PEREZ\tSALVAMENTO\t10 jun 2026\t610\tBaja\t08:30\t90\t250\t\t\t1,8\t2,1\t0,3\t7,4\t27\t06:30\t2,0\t2,3\t0,3\t7,5\t27,5\t10:30\t\t\t\t\t\t`;
+
+function loadDemo(){
+  document.getElementById("linkMed").value="";document.getElementById("linkIns").value="";
+  DIAG={med:null,ins:null,unmapped_prod:new Set(),unmapped_pool:new Set(),sin_vol:new Set()};
+  RETRO={}; DEMANDA_MANUAL=null;
+  document.getElementById("fDesde").value="";document.getElementById("fHasta").value="";document.getElementById("fSede").value="";document.getElementById("fPisc").value="";
+  let r=toObjects(parseCSV(DEMO_MED)); MED=parseMediciones(r.headers,r.data);
+  r=toObjects(parseCSV(DEMO_INS)); MOVS=parseInsumos("aseos",r.headers,r.data);
+  setStatus("Modo demo: mediciones e insumos de ejemplo (mayo–junio). Reemplázalos conectando tus hojas.","info");
+  renderAll();
+}
+</script>
+</body>
+</html>
